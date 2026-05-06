@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Legacy Bridge Terminal — Foundations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css" />
+<style>
+  body { background: var(--bg-0); }
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border-default);
+    margin-bottom: 40px;
+  }
+  .masthead h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .masthead .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+  }
+  .masthead .sub {
+    color: var(--text-tertiary);
+    max-width: 520px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .masthead a {
+    color: var(--brand-steel);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-3);
+    transition: all var(--t-med) var(--ease);
+  }
+  .masthead a:hover {
+    background: var(--bg-2);
+    border-color: var(--brand-steel);
+    color: var(--text-primary);
+  }
+
+  section {
+    margin-bottom: 56px;
+  }
+  section > h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-tertiary);
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+  section > h3 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 24px;
+    letter-spacing: -0.005em;
+  }
+  section .lede {
+    color: var(--text-tertiary);
+    font-size: 13px;
+    max-width: 640px;
+    line-height: 1.55;
+    margin: -16px 0 28px;
+  }
+
+  /* ----- Principles ----- */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-default);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    overflow: hidden;
+  }
+  .principle {
+    background: var(--bg-1);
+    padding: 24px;
+  }
+  .principle .n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--brand-steel);
+    margin-bottom: 10px;
+  }
+  .principle .t {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .principle .d {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    line-height: 1.5;
+  }
+
+  /* ----- Color grid ----- */
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .swatch {
+    background: var(--bg-1);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    overflow: hidden;
+  }
+  .swatch .chip {
+    height: 84px;
+    display: flex;
+    align-items: flex-end;
+    padding: 10px 12px;
+  }
+  .swatch .chip .token {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    background: rgba(0,0,0,0.35);
+    padding: 3px 6px;
+    border-radius: 3px;
+  }
+  .swatch.light .chip .token { color: rgba(0,0,0,0.7); background: rgba(255,255,255,0.5); }
+  .swatch .meta {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-default);
+  }
+  .swatch .meta .name { font-size: 12px; font-weight: 500; }
+  .swatch .meta .hex {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+  }
+
+  /* ----- Scale (neutrals) ----- */
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    overflow: hidden;
+  }
+  .scale .stop {
+    padding: 16px 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    border-right: 1px solid var(--border-default);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    min-height: 96px;
+  }
+  .scale .stop:last-child { border-right: none; }
+  .scale .stop .t { font-weight: 500; color: rgba(255,255,255,0.9); font-size: 11px; }
+  .scale .stop .h { color: rgba(255,255,255,0.45); }
+
+  /* ----- Type specimens ----- */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 1px;
+    background: var(--border-default);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    overflow: hidden;
+  }
+  .type-row { background: var(--bg-1); padding: 20px 24px; display: contents; }
+  .type-meta, .type-sample { background: var(--bg-1); padding: 20px 24px; }
+  .type-meta .k { font-family: var(--font-mono); font-size: 11px; color: var(--brand-steel); }
+  .type-meta .s { font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
+  .type-sample { display: flex; align-items: center; }
+
+  /* ----- Spacing / Radius grid ----- */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .spec-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    padding: 24px;
+  }
+  .spec-card h4 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin: 0 0 18px;
+    font-weight: 600;
+  }
+  .space-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-size: 12px;
+  }
+  .space-row:last-child { border-bottom: none; }
+  .space-row .token { font-family: var(--font-mono); font-size: 11px; color: var(--brand-steel); width: 52px; }
+  .space-row .px { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); width: 44px; text-align: right; }
+  .space-row .bar { height: 8px; background: var(--brand-steel); border-radius: 2px; opacity: 0.7; }
+
+  .radii { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .rad {
+    background: var(--bg-3);
+    border: 1px solid var(--border-strong);
+    width: 68px; height: 68px;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+
+  /* ----- Components preview ----- */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .comp-card {
+    background: var(--bg-1);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    padding: 20px;
+  }
+  .comp-card .title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-tertiary);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .comp-card .stack { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .comp-card .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--r-3);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-3);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--t-fast) var(--ease);
+  }
+  .btn:hover { background: var(--bg-4); border-color: var(--brand-steel-dim); }
+  .btn.primary { background: var(--brand-navy); border-color: var(--brand-steel-dim); color: #fff; }
+  .btn.primary:hover { background: var(--brand-navy-2); border-color: var(--brand-steel); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+  .btn.ghost:hover { background: var(--bg-2); color: var(--text-primary); }
+  .btn.danger { color: var(--neg); border-color: var(--neg-border); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border-radius: var(--r-1);
+    border: 1px solid var(--border-default);
+  }
+  .chip.pos { background: var(--pos-bg); border-color: var(--pos-border); color: var(--pos); }
+  .chip.neg { background: var(--neg-bg); border-color: var(--neg-border); color: var(--neg); }
+  .chip.info { background: var(--info-bg); color: var(--info); border-color: rgba(91,141,239,0.3); }
+  .chip.brand { background: rgba(151,170,197,0.10); color: var(--brand-steel); border-color: rgba(151,170,197,0.25); }
+
+  .input {
+    background: var(--bg-2);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: var(--r-2);
+    font-family: inherit;
+    min-width: 180px;
+    outline: none;
+  }
+  .input:focus { border-color: var(--brand-steel-dim); box-shadow: var(--sh-focus); }
+
+  .tabs { display: inline-flex; background: var(--bg-2); border-radius: var(--r-3); padding: 3px; gap: 2px; }
+  .tabs .tab { padding: 4px 10px; font-size: 11px; color: var(--text-tertiary); border-radius: var(--r-2); cursor: pointer; }
+  .tabs .tab.active { background: var(--bg-4); color: var(--text-primary); }
+
+  /* ----- Data table preview ----- */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 500;
+    font-family: var(--font-sans);
+    color: var(--text-tertiary);
+    padding: 8px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-2);
+  }
+  .data-table th.num, .data-table td.num { text-align: right; }
+  .data-table td {
+    padding: 0 10px;
+    height: 30px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+  .data-table tr:hover td { background: var(--bg-2); }
+
+  /* Icons preview grid */
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 1px;
+    background: var(--border-default);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-4);
+    overflow: hidden;
+  }
+  .icon-cell {
+    background: var(--bg-1);
+    padding: 16px 8px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--text-secondary);
+  }
+  .icon-cell svg { width: 20px; height: 20px; }
+  .icon-cell .n { font-size: 10px; color: var(--text-tertiary); font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Legacy Bridge Terminal · Design System V1</div>
+      <h1>Foundations</h1>
+      <p class="sub">A navy-led, high-density dashboard system for institutional financial workspaces. Engineered for frequent users, dense data, and modular customization.</p>
+    </div>
+    <a href="Dashboard.html">Open dashboard →</a>
+  </header>
+
+  <!-- ====== PRINCIPLES ====== -->
+  <section>
+    <h2>01 — Principles</h2>
+    <h3>How we design</h3>
+    <div class="principles">
+      <div class="principle"><div class="n">P·01</div><div class="t">Density without chaos</div><div class="d">Maximize data per pixel through tight tabular rhythm, tabular numerals, and surgical use of color.</div></div>
+      <div class="principle"><div class="n">P·02</div><div class="t">Panels, not pages</div><div class="d">Every screen is a composition of self-contained widgets. The user is the composer.</div></div>
+      <div class="principle"><div class="n">P·03</div><div class="t">Color earns its place</div><div class="d">Neutrals carry structure. Semantic color only for signal: ups, downs, alerts, focus.</div></div>
+      <div class="principle"><div class="n">P·04</div><div class="t">Monospace where it counts</div><div class="d">Every number uses tabular mono type so columns align and eyes can scan verticals.</div></div>
+      <div class="principle"><div class="n">P·05</div><div class="t">Institutional, not industrial</div><div class="d">Quiet surfaces, considered typography, zero cartoonish affordances. It should feel earned.</div></div>
+      <div class="principle"><div class="n">P·06</div><div class="t">Configurable by default</div><div class="d">Drag, resize, swap, save. The workspace is the product — layouts are first-class citizens.</div></div>
+    </div>
+  </section>
+
+  <!-- ====== COLOR ====== -->
+  <section>
+    <h2>02 — Color</h2>
+    <h3>Brand</h3>
+    <p class="lede">Navy #0D1A2D is the primary identity. Steel #97AAC5 is the secondary — used for labels, dividers, focus rings, and any accent that would have been green in a traditional trading UI.</p>
+
+    <div class="swatch-grid" style="margin-bottom: 32px;">
+      <div class="swatch"><div class="chip" style="background:#0D1A2D"><span class="token">--brand-navy</span></div><div class="meta"><div class="name">Primary · Navy</div><div class="hex">#0D1A2D</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#132339"><span class="token">--brand-navy-2</span></div><div class="meta"><div class="name">Navy / hover</div><div class="hex">#132339</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#1A2E4A"><span class="token">--brand-navy-3</span></div><div class="meta"><div class="name">Navy / rails</div><div class="hex">#1A2E4A</div></div></div>
+      <div class="swatch light"><div class="chip" style="background:#97AAC5"><span class="token">--brand-steel</span></div><div class="meta"><div class="name">Secondary · Steel</div><div class="hex">#97AAC5</div></div></div>
+      <div class="swatch light"><div class="chip" style="background:#B6C4D8"><span class="token">--brand-steel-2</span></div><div class="meta"><div class="name">Steel / hover</div><div class="hex">#B6C4D8</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#5E6F89"><span class="token">--brand-steel-dim</span></div><div class="meta"><div class="name">Steel / dim</div><div class="hex">#5E6F89</div></div></div>
+    </div>
+
+    <h3 style="font-size:15px; margin-top:40px;">Surfaces</h3>
+    <div class="scale" style="margin-bottom: 24px;">
+      <div class="stop" style="background:#070B12"><span class="t">bg-0</span><span class="h">#070B12</span></div>
+      <div class="stop" style="background:#0B1120"><span class="t">bg-1</span><span class="h">#0B1120</span></div>
+      <div class="stop" style="background:#0F1627"><span class="t">bg-2</span><span class="h">#0F1627</span></div>
+      <div class="stop" style="background:#141C2E"><span class="t">bg-3</span><span class="h">#141C2E</span></div>
+      <div class="stop" style="background:#1A2338"><span class="t">bg-4</span><span class="h">#1A2338</span></div>
+      <div class="stop" style="background:#233049"><span class="t">bg-5</span><span class="h">#233049</span></div>
+      <div class="stop" style="background:#0D1A2D"><span class="t">navy</span><span class="h">brand</span></div>
+      <div class="stop" style="background:#132339"><span class="t">navy-2</span><span class="h">hover</span></div>
+      <div class="stop" style="background:#1A2E4A"><span class="t">navy-3</span><span class="h">rails</span></div>
+    </div>
+
+    <h3 style="font-size:15px; margin-top:40px;">Semantic</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="chip" style="background:#1FB877"><span class="token">--pos</span></div><div class="meta"><div class="name">Positive</div><div class="hex">#1FB877 · gains, bid, up-ticks</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#F0475C"><span class="token">--neg</span></div><div class="meta"><div class="name">Negative</div><div class="hex">#F0475C · losses, ask, down-ticks</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#F5B544"><span class="token">--warn</span></div><div class="meta"><div class="name">Warning</div><div class="hex">#F5B544 · alerts, caution</div></div></div>
+      <div class="swatch"><div class="chip" style="background:#5B8DEF"><span class="token">--info</span></div><div class="meta"><div class="name">Info</div><div class="hex">#5B8DEF · notifications, links</div></div></div>
+    </div>
+  </section>
+
+  <!-- ====== TYPE ====== -->
+  <section>
+    <h2>03 — Typography</h2>
+    <h3>Type system</h3>
+    <p class="lede">Inter for UI. JetBrains Mono for all numeric data — tabular figures guarantee columns align even with mixed widths.</p>
+    <div class="type-grid">
+      <div class="type-meta"><div class="k">fs-36 / display</div><div class="s">Inter · 600 · -0.01em</div></div>
+      <div class="type-sample"><div style="font-size:36px;font-weight:600;letter-spacing:-0.01em;">Portfolio · $2,847,192.40</div></div>
+      <div class="type-meta"><div class="k">fs-28 / hero metric</div><div class="s">JetBrains Mono · 600 · tnum</div></div>
+      <div class="type-sample"><div class="num" style="font-size:28px;font-weight:600;">10,075.00 <span class="pos" style="font-size:14px;">+0.25%</span></div></div>
+      <div class="type-meta"><div class="k">fs-22 / page title</div><div class="s">Inter · 600</div></div>
+      <div class="type-sample"><div style="font-size:22px;font-weight:600;">Market Overview</div></div>
+      <div class="type-meta"><div class="k">fs-14 / widget title</div><div class="s">Inter · 600</div></div>
+      <div class="type-sample"><div style="font-size:14px;font-weight:600;">BBCA · Bank Central Asia Tbk</div></div>
+      <div class="type-meta"><div class="k">fs-13 / body</div><div class="s">Inter · 400 / 500</div></div>
+      <div class="type-sample"><div style="font-size:13px;">Default body copy. Controls, menus, descriptions.</div></div>
+      <div class="type-meta"><div class="k">fs-12 / table</div><div class="s">Mono · 400 · tnum</div></div>
+      <div class="type-sample"><div class="num" style="font-size:12px;">1,234,567.89  ·  +2,347 (+0.28%)</div></div>
+      <div class="type-meta"><div class="k">fs-11 / meta</div><div class="s">Mono · 400 / Inter uppercase</div></div>
+      <div class="type-sample"><div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.08em;">LAST UPDATED · 14:58:25 UTC</div></div>
+      <div class="type-meta"><div class="k">fs-10 / ticker</div><div class="s">Mono · 500 · tnum</div></div>
+      <div class="type-sample"><div class="num" style="font-size:10px;">IHSG 7,283.51 <span class="pos">+1.21%</span> &nbsp; BBCA 10,075 <span class="pos">+0.25%</span></div></div>
+    </div>
+  </section>
+
+  <!-- ====== SPACING + RADIUS ====== -->
+  <section>
+    <h2>04 — Space, Radius, Elevation</h2>
+    <h3>Geometry</h3>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <h4>Spacing · 4px base</h4>
+        <div class="space-row"><span class="token">s-1</span><span class="px">2px</span><div class="bar" style="width:2px"></div></div>
+        <div class="space-row"><span class="token">s-2</span><span class="px">4px</span><div class="bar" style="width:4px"></div></div>
+        <div class="space-row"><span class="token">s-3</span><span class="px">6px</span><div class="bar" style="width:6px"></div></div>
+        <div class="space-row"><span class="token">s-4</span><span class="px">8px</span><div class="bar" style="width:8px"></div></div>
+        <div class="space-row"><span class="token">s-6</span><span class="px">12px</span><div class="bar" style="width:12px"></div></div>
+        <div class="space-row"><span class="token">s-8</span><span class="px">16px</span><div class="bar" style="width:16px"></div></div>
+        <div class="space-row"><span class="token">s-12</span><span class="px">24px</span><div class="bar" style="width:24px"></div></div>
+        <div class="space-row"><span class="token">s-16</span><span class="px">32px</span><div class="bar" style="width:32px"></div></div>
+        <div class="space-row"><span class="token">s-20</span><span class="px">40px</span><div class="bar" style="width:40px"></div></div>
+      </div>
+      <div class="spec-card">
+        <h4>Radius</h4>
+        <div class="radii">
+          <div class="rad" style="border-radius:2px">r-1</div>
+          <div class="rad" style="border-radius:4px">r-2</div>
+          <div class="rad" style="border-radius:6px">r-3</div>
+          <div class="rad" style="border-radius:8px">r-4</div>
+          <div class="rad" style="border-radius:10px">r-5</div>
+          <div class="rad" style="border-radius:999px">pill</div>
+        </div>
+        <h4 style="margin-top:28px;">Elevation</h4>
+        <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:8px;">
+          <div style="width:80px;height:60px;background:var(--bg-3);border-radius:6px;box-shadow:var(--sh-1);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);">sh-1</div>
+          <div style="width:80px;height:60px;background:var(--bg-3);border-radius:6px;box-shadow:var(--sh-2);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);">sh-2</div>
+          <div style="width:80px;height:60px;background:var(--bg-4);border-radius:6px;box-shadow:var(--sh-3);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);">sh-3</div>
+          <div style="width:80px;height:60px;background:var(--bg-5);border-radius:6px;box-shadow:var(--sh-4);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--font-mono);font-size:10px;color:var(--text-tertiary);">sh-4</div>
+        </div>
+        <div style="font-size:11px; color:var(--text-tertiary); margin-top:16px; line-height:1.55;">Flat by default. Elevation only for floating surfaces (popovers sh-2, modals sh-3, dragged widgets sh-4).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== COMPONENTS ====== -->
+  <section>
+    <h2>05 — Components</h2>
+    <h3>Core inventory</h3>
+    <div class="comp-grid">
+
+      <div class="comp-card">
+        <div class="title">Buttons</div>
+        <div class="stack">
+          <div class="row">
+            <button class="btn primary">Primary</button>
+            <button class="btn">Secondary</button>
+            <button class="btn ghost">Ghost</button>
+          </div>
+          <div class="row">
+            <button class="btn" style="padding:4px 8px; font-size:11px;">Small</button>
+            <button class="btn danger">Reset layout</button>
+            <button class="btn" disabled style="opacity:0.4;cursor:not-allowed;">Disabled</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="title">Chips / Ticks</div>
+        <div class="stack">
+          <div class="row">
+            <span class="chip pos">▲ +0.28%</span>
+            <span class="chip neg">▼ -1.42%</span>
+            <span class="chip" style="color:var(--text-tertiary);">— 0.00%</span>
+          </div>
+          <div class="row">
+            <span class="chip brand">Watchlist</span>
+            <span class="chip info">Live</span>
+            <span class="chip" style="background:var(--warn-bg);color:var(--warn);border-color:rgba(245,181,68,0.3)">Delayed 15m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="comp-card">
+        <div class="title">Inputs</div>
+        <div class="stack" style="gap:8px;">
+          <input class="input" placeholder="Search ticker, index, watchlist…" />
+          <input class="input" value="BBCA.JK" />
+          <div class="tabs"><div class="tab active">1D</div><div class="tab">1W</div><div class="tab">1M</div><div class="tab">3M</div><div class="tab">1Y</div></div>
+        </div>
+      </div>
+
+      <div class="comp-card" style="grid-column: span 3;">
+        <div class="title">Data table · 30px row · right-aligned numerics</div>
+        <table class="data-table">
+          <thead><tr><th>Symbol</th><th>Name</th><th class="num">Last</th><th class="num">Chg</th><th class="num">Chg %</th><th class="num">Vol</th><th class="num">Mkt Cap</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-sans);font-weight:600;">BBCA</td><td style="font-family:var(--font-sans);color:var(--text-tertiary);">Bank Central Asia</td><td class="num">10,075</td><td class="num pos">+25</td><td class="num pos">+0.25%</td><td class="num">150,452</td><td class="num">1.24T</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:600;">BBRI</td><td style="font-family:var(--font-sans);color:var(--text-tertiary);">Bank Rakyat Indonesia</td><td class="num">5,425</td><td class="num neg">-50</td><td class="num neg">-0.91%</td><td class="num">88,214</td><td class="num">821.3B</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:600;">TLKM</td><td style="font-family:var(--font-sans);color:var(--text-tertiary);">Telkom Indonesia</td><td class="num">3,720</td><td class="num pos">+40</td><td class="num pos">+1.09%</td><td class="num">42,018</td><td class="num">368.5B</td></tr>
+            <tr><td style="font-family:var(--font-sans);font-weight:600;">ASII</td><td style="font-family:var(--font-sans);color:var(--text-tertiary);">Astra International</td><td class="num">5,150</td><td class="num neg">-175</td><td class="num neg">-3.29%</td><td class="num">28,340</td><td class="num">208.5B</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====== DATA STANDARDS ====== -->
+  <section>
+    <h2>06 — Data display standards</h2>
+    <h3>How numbers behave</h3>
+    <div class="spec-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="spec-card">
+        <h4>Formatting</h4>
+        <table class="data-table">
+          <thead><tr><th>Type</th><th class="num">Example</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:var(--font-sans);">Price (&lt;1k)</td><td class="num">842.55</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Price (&gt;1k)</td><td class="num">10,075.00</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Volume (abbr)</td><td class="num">150.4K</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Market cap</td><td class="num">1.24T</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Currency</td><td class="num">$ 2,847,192.40</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Percent</td><td class="num pos">+0.28%</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Basis points</td><td class="num">+28 bps</td></tr>
+            <tr><td style="font-family:var(--font-sans);">Ratio</td><td class="num">1.24×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="spec-card">
+        <h4>Rules</h4>
+        <ul style="margin:0; padding-left:16px; color:var(--text-secondary); font-size:12px; line-height:1.75;">
+          <li>Group thousands with <code style="font-family:var(--font-mono); color:var(--text-primary); background:var(--bg-3); padding:1px 4px; border-radius:2px;">,</code> — never spaces.</li>
+          <li>Decimal precision: 2dp for price, 2dp for %, 0dp for volume.</li>
+          <li>Abbreviate volumes &gt;10K with K / M / B / T suffixes.</li>
+          <li>Always sign +/- on deltas, never absolute without sign.</li>
+          <li>Positive values green, negative red. Zero is <span class="flat">neutral</span>.</li>
+          <li>Right-align all numerics. Left-align symbols, names, text.</li>
+          <li>Abbreviate long labels mid-word with <code style="font-family:var(--font-mono);color:var(--text-primary);">…</code> at <code style="font-family:var(--font-mono);color:var(--text-primary);">text-overflow: ellipsis</code>.</li>
+          <li>All numbers use <code style="font-family:var(--font-mono);color:var(--text-primary);">font-variant-numeric: tabular-nums</code>.</li>
+          <li>Default table row height: 30px. Compact: 24px. Comfortable: 36px.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== ICONS ====== -->
+  <section>
+    <h2>07 — Iconography</h2>
+    <h3>Style</h3>
+    <p class="lede">1.5px stroke, 20×20 box, square caps, rounded joins. Never filled unless indicating active state. Steel color in default state, primary color when active.</p>
+    <div class="icons">
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="n">grid</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg><span class="n">trend</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="1"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg><span class="n">table</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 21l-5.2-5.2"/><circle cx="10" cy="10" r="7"/></svg><span class="n">search</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg><span class="n">watch</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="4" x2="8" y2="20"/></svg><span class="n">layout</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.55 1z"/></svg><span class="n">settings</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h3l3-9 4 18 3-9h5"/></svg><span class="n">pulse</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M9 3v18"/></svg><span class="n">panels</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg><span class="n">add</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span class="n">more</span></div>
+      <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="n">alerts</span></div>
+    </div>
+  </section>
+
+  <!-- ====== DASHBOARD LAYOUT RULES ====== -->
+  <section>
+    <h2>08 — Dashboard layout</h2>
+    <h3>Shell & grid</h3>
+    <div class="spec-grid" style="grid-template-columns: 1.2fr 1fr;">
+      <div class="spec-card">
+        <h4>App shell</h4>
+        <!-- Mini shell diagram -->
+        <div style="background:var(--bg-0); border:1px solid var(--border-default); border-radius:6px; padding:0; aspect-ratio: 16/9; display:grid; grid-template-columns: 48px 1fr; grid-template-rows: 32px 1fr 22px; gap: 1px; background: var(--border-default); overflow:hidden;">
+          <div style="grid-column: 1 / 3; background: var(--chrome-top); padding: 0 10px; display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">Top bar · 44px · search · workspace switcher · user</div>
+          <div style="grid-row: 2 / 4; background: var(--chrome-nav); display:flex; flex-direction:column; padding: 8px 0; gap:4px; align-items:center;">
+            <div style="width:20px;height:20px;background:var(--brand-steel);opacity:0.3;border-radius:3px;"></div>
+            <div style="width:20px;height:20px;background:var(--brand-steel);opacity:0.15;border-radius:3px;"></div>
+            <div style="width:20px;height:20px;background:var(--brand-steel);opacity:0.15;border-radius:3px;"></div>
+          </div>
+          <div style="background: var(--bg-1); padding: 8px; display:grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px;">
+            <div style="background:var(--bg-2); border:1px solid var(--border-default); border-radius:3px; grid-column: 1 / 2; grid-row: 1 / 3;"></div>
+            <div style="background:var(--bg-2); border:1px solid var(--border-default); border-radius:3px;"></div>
+            <div style="background:var(--bg-2); border:1px solid var(--border-default); border-radius:3px;"></div>
+            <div style="background:var(--bg-2); border:1px solid var(--border-default); border-radius:3px;"></div>
+            <div style="background:var(--bg-2); border:1px solid var(--border-default); border-radius:3px;"></div>
+          </div>
+          <div style="background: var(--chrome-ticker); padding: 0 10px; display:flex; align-items:center; font-family:var(--font-mono); font-size:9px; color:var(--brand-steel);">Ticker · 28px · persistent market context</div>
+        </div>
+        <div style="font-size:11px; color:var(--text-tertiary); margin-top:14px; line-height:1.6;">Top bar <code style="font-family:var(--font-mono);color:var(--text-primary);">44px</code> · Nav rail <code style="font-family:var(--font-mono);color:var(--text-primary);">56px</code> · Ticker <code style="font-family:var(--font-mono);color:var(--text-primary);">28px</code>. Dashboard fills remainder.</div>
+      </div>
+      <div class="spec-card">
+        <h4>Grid system</h4>
+        <ul style="margin:0 0 16px; padding-left:16px; color:var(--text-secondary); font-size:12px; line-height:1.75;">
+          <li><b>12-column</b> grid · 4px gutter · flows to rows of freeform rows (auto-height)</li>
+          <li><b>Widget sizes</b>: S = 3 cols · M = 4 cols · L = 6 cols · XL = 8 cols · Full = 12 cols</li>
+          <li>Row heights snap to 40px units — min 4, max 20</li>
+          <li>Widget padding: 0 inside container, 12px inside widget body</li>
+          <li>Header band fixed at 34px, border-bottom 1px subtle</li>
+          <li>Drag opens a 2px dashed steel drop-zone outline</li>
+        </ul>
+        <div style="display:grid; grid-template-columns: repeat(12, 1fr); gap:2px; background:var(--border-default); padding:1px; border-radius:4px;">
+          <div style="grid-column: 1 / 5; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">M · 4</div>
+          <div style="grid-column: 5 / 9; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">M · 4</div>
+          <div style="grid-column: 9 / 13; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">M · 4</div>
+          <div style="grid-column: 1 / 4; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">S · 3</div>
+          <div style="grid-column: 4 / 10; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">L · 6</div>
+          <div style="grid-column: 10 / 13; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">S · 3</div>
+          <div style="grid-column: 1 / 13; height: 32px; background: var(--bg-3); border-radius:2px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--brand-steel);">Full · 12</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== FUTURE ====== -->
+  <section>
+    <h2>09 — Future extensions</h2>
+    <h3>What comes after V1</h3>
+    <div class="principles">
+      <div class="principle"><div class="n">F·01</div><div class="t">Multi-workspace tabs</div><div class="d">Named workspaces with independent layouts — "Open", "Close", "Research", "Earnings day".</div></div>
+      <div class="principle"><div class="n">F·02</div><div class="t">Cross-widget linking</div><div class="d">Selecting a symbol in one widget updates all linked widgets. Color-coded link groups.</div></div>
+      <div class="principle"><div class="n">F·03</div><div class="t">Alert framework</div><div class="d">Rule builder: "when BBCA crosses 10,200 → notify & flash". First-class alert widget type.</div></div>
+      <div class="principle"><div class="n">F·04</div><div class="t">Notebook widget</div><div class="d">Free-form note or Jupyter-style analysis cells, side-by-side with market data.</div></div>
+      <div class="principle"><div class="n">F·05</div><div class="t">Layout templates</div><div class="d">Share workspaces across team. "Research team v3" · "Earnings day — Aditya".</div></div>
+      <div class="principle"><div class="n">F·06</div><div class="t">Light-mode variant</div><div class="d">A high-contrast light mode for print / report export. Same token contract, different palette.</div></div>
+    </div>
+  </section>
+
+  <div style="margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border-default); color: var(--text-tertiary); font-size: 11px; display:flex; justify-content: space-between; font-family:var(--font-mono);">
+    <span>Legacy Bridge Terminal · Design System V1 · Foundations</span>
+    <span>April 2026</span>
+  </div>
+</div>
+</body>
+</html>

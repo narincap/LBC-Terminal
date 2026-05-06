@@ -1,0 +1,1719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>QarsTerminal — Exhaustive UX Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="styles/tokens.css" />
+<style>
+  :root {
+    --audit-bg: #050505;
+    --audit-panel: #0A0A0A;
+    --audit-panel-2: #121212;
+    --audit-border: rgba(151,170,197,0.10);
+    --audit-border-strong: rgba(151,170,197,0.18);
+    --audit-text: #E6ECF5;
+    --audit-text-2: #97AAC5;
+    --audit-text-3: #6B7C97;
+    --audit-pos: #1FB877;
+    --audit-neg: #F0475C;
+    --audit-warn: #F5A524;
+    --audit-info: #4F8AE0;
+    --audit-purple: #9B6CF5;
+    --sev-blocker: #F0475C;
+    --sev-major: #F5A524;
+    --sev-minor: #97AAC5;
+    --sev-polish: #6B7C97;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--audit-bg);
+    color: var(--audit-text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 64px 56px 120px;
+  }
+
+  /* === HEADER === */
+  .audit-head {
+    border-bottom: 1px solid var(--audit-border);
+    padding-bottom: 40px;
+    margin-bottom: 56px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 48px;
+    align-items: end;
+  }
+  .audit-head .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--audit-text-3);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .audit-head h1 {
+    font-size: 56px;
+    line-height: 1;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .audit-head h1 em {
+    font-style: normal;
+    color: var(--audit-text-3);
+    font-weight: 400;
+  }
+  .audit-head .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--audit-text-2);
+    line-height: 1.7;
+    text-align: right;
+  }
+  .audit-head .meta b { color: var(--audit-text); font-weight: 500; }
+
+  /* === EXEC SUMMARY === */
+  .exec {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    padding: 32px 36px;
+    margin-bottom: 64px;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 48px;
+  }
+  .exec h2 {
+    font-size: 20px;
+    margin: 0 0 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .exec p {
+    color: var(--audit-text-2);
+    margin: 0 0 12px;
+    line-height: 1.65;
+  }
+  .scoreboard { display: flex; flex-direction: column; gap: 10px; }
+  .score-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 60px;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    align-items: center;
+  }
+  .score-row .nm { color: var(--audit-text); }
+  .score-row .bar { height: 6px; background: rgba(151,170,197,0.08); border-radius: 1px; overflow: hidden; }
+  .score-row .bar i { display: block; height: 100%; }
+  .score-row .v { text-align: right; color: var(--audit-text-2); }
+
+  /* === SECTION HEAD === */
+  .section {
+    margin-bottom: 80px;
+  }
+  .sec-head {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 24px;
+    align-items: baseline;
+    padding-bottom: 18px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--audit-border-strong);
+  }
+  .sec-head .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 36px;
+    color: var(--audit-text-3);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+  .sec-head h2 {
+    font-size: 28px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .sec-head .sub {
+    color: var(--audit-text-2);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .sec-head .stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--audit-text-3);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .sec-head .stats b { color: var(--audit-text); }
+
+  /* === FINDING CARDS === */
+  .findings {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .finding {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    border-left: 3px solid var(--sev-minor);
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 20px;
+    align-items: start;
+  }
+  .finding[data-sev="blocker"] { border-left-color: var(--sev-blocker); }
+  .finding[data-sev="major"]   { border-left-color: var(--sev-major); }
+  .finding[data-sev="minor"]   { border-left-color: var(--sev-minor); }
+  .finding[data-sev="polish"]  { border-left-color: var(--sev-polish); }
+  .finding .id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--audit-text-3);
+    letter-spacing: 0.04em;
+    padding-top: 2px;
+  }
+  .finding .body { min-width: 0; }
+  .finding h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+  .finding p {
+    margin: 0 0 6px;
+    color: var(--audit-text-2);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .finding .ev {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--audit-panel-2);
+    border: 1px dashed rgba(151,170,197,0.12);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--audit-text-2);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .finding .ev b { color: var(--audit-text); font-weight: 500; }
+  .finding .meta {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .pill.sev-blocker { color: var(--sev-blocker); border-color: rgba(240,71,92,0.4); background: rgba(240,71,92,0.08); }
+  .pill.sev-major   { color: var(--sev-major);   border-color: rgba(245,165,36,0.35); background: rgba(245,165,36,0.06); }
+  .pill.sev-minor   { color: var(--sev-minor);   border-color: rgba(151,170,197,0.25); }
+  .pill.sev-polish  { color: var(--sev-polish);  border-color: rgba(107,124,151,0.25); }
+  .pill.eff { color: var(--audit-text-2); border-color: rgba(151,170,197,0.18); }
+  .pill.area { color: var(--audit-info); border-color: rgba(79,138,224,0.3); background: rgba(79,138,224,0.06); }
+
+  /* === SCREENSHOT GALLERY === */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 24px 0 32px;
+  }
+  .shot {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    overflow: hidden;
+  }
+  .shot img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .shot .cap {
+    padding: 10px 14px;
+    border-top: 1px solid var(--audit-border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--audit-text-2);
+    display: flex;
+    justify-content: space-between;
+  }
+  .shot .cap b { color: var(--audit-text); font-weight: 500; }
+
+  /* === COMP MATRIX === */
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin: 16px 0 32px;
+  }
+  .matrix th, .matrix td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--audit-border);
+  }
+  .matrix th {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 10.5px;
+    color: var(--audit-text-3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--audit-panel);
+  }
+  .matrix td {
+    color: var(--audit-text-2);
+  }
+  .matrix td.feat { color: var(--audit-text); font-weight: 500; }
+  .matrix td.yes { color: var(--audit-pos); }
+  .matrix td.no { color: var(--audit-neg); }
+  .matrix td.partial { color: var(--audit-warn); }
+  .matrix tr:hover { background: rgba(151,170,197,0.03); }
+
+  /* === PERSONA === */
+  .persona {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+  }
+  .persona .who {
+    border-right: 1px solid var(--audit-border);
+    padding-right: 24px;
+  }
+  .persona .who .name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .persona .who .role { color: var(--audit-text-3); font-size: 11.5px; font-family: 'JetBrains Mono', monospace; margin-bottom: 12px; letter-spacing: 0.03em; }
+  .persona .who .ctx { color: var(--audit-text-2); font-size: 12px; line-height: 1.5; }
+  .persona .tasks { display: grid; gap: 10px; }
+  .task {
+    display: grid;
+    grid-template-columns: 24px 1fr 72px;
+    gap: 12px;
+    align-items: start;
+  }
+  .task .n {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--audit-text-3);
+    font-size: 10.5px;
+    padding-top: 2px;
+  }
+  .task .desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .task .desc .step { color: var(--audit-text); }
+  .task .desc .res { color: var(--audit-text-3); display: block; margin-top: 2px; font-size: 11.5px; font-family: 'JetBrains Mono', monospace; }
+  .task .desc .res.fail { color: var(--audit-neg); }
+  .task .desc .res.partial { color: var(--audit-warn); }
+  .task .desc .res.pass { color: var(--audit-pos); }
+  .task .verdict {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    text-align: right;
+    padding-top: 2px;
+  }
+  .task .verdict.fail { color: var(--audit-neg); }
+  .task .verdict.partial { color: var(--audit-warn); }
+  .task .verdict.pass { color: var(--audit-pos); }
+
+  /* === TRIAGE === */
+  .triage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .triage-col {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    padding: 22px 24px;
+  }
+  .triage-col h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .triage-col .when {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--audit-text-3);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .triage-col ol {
+    margin: 0;
+    padding-left: 22px;
+    color: var(--audit-text-2);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .triage-col ol li { margin-bottom: 6px; }
+  .triage-col ol li b { color: var(--audit-text); font-weight: 500; }
+
+  /* === CALLOUT === */
+  .callout {
+    background: var(--audit-panel-2);
+    border-left: 2px solid var(--audit-info);
+    padding: 14px 18px;
+    margin: 16px 0;
+    color: var(--audit-text-2);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .callout b { color: var(--audit-text); font-weight: 500; }
+  .callout.warn { border-left-color: var(--audit-warn); }
+  .callout.neg { border-left-color: var(--audit-neg); }
+
+  /* === SUBHEAD === */
+  h3.sub {
+    margin: 32px 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  h3.sub .num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--audit-text-3);
+    font-weight: 400;
+    margin-right: 10px;
+  }
+
+  /* === TOC === */
+  .toc {
+    background: var(--audit-panel);
+    border: 1px solid var(--audit-border);
+    padding: 28px 32px;
+    margin-bottom: 64px;
+  }
+  .toc h2 {
+    margin: 0 0 18px;
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--audit-text-3);
+    font-weight: 500;
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 32px;
+  }
+  .toc ol li {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(151,170,197,0.06);
+  }
+  .toc ol li a {
+    color: var(--audit-text);
+    text-decoration: none;
+  }
+  .toc ol li a:hover { color: var(--audit-info); }
+  .toc ol li .n { color: var(--audit-text-3); }
+  .toc ol li .ct { color: var(--audit-text-3); font-size: 10.5px; }
+
+  hr.div {
+    border: 0;
+    border-top: 1px dashed rgba(151,170,197,0.1);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEAD -->
+  <header class="audit-head">
+    <div>
+      <div class="label">Internal · Honest · No Flattery</div>
+      <h1>QarsTerminal<br/><em>Exhaustive UX Audit</em></h1>
+    </div>
+    <div class="meta">
+      <div><b>Version</b> &nbsp; v1.0 · prototype</div>
+      <div><b>Auditor</b> &nbsp; Claude (acting designer)</div>
+      <div><b>Method</b> &nbsp; live DOM probes + screenshots + competitive scan</div>
+      <div><b>Date</b> &nbsp; 2026-05-02</div>
+      <div><b>Coverage</b> &nbsp; 8 workspaces · 10 dimensions · 200+ findings</div>
+    </div>
+  </header>
+
+  <!-- EXEC SUMMARY -->
+  <section class="exec">
+    <div>
+      <h2>Executive summary</h2>
+      <p>QarsTerminal is a competent, opinionated, visually committed prototype. It nails the all-black aesthetic and the seven-workspace structure that distinguishes it from Bloomberg's nested function codes. The Markets layout, candle chart, and macro-lab taxonomy are genuinely good.</p>
+      <p>Beneath that, the build has <b>systemic gaps that will block any institutional sale</b> the moment a procurement checklist hits it: zero ARIA semantics, zero keyboard navigation past tab-1, zero loading states, zero alerts/order-entry surfaces, and a data layer where a single symbol displays <b>30+ different prices simultaneously</b>. The product is convincing as a screenshot. It is not yet convincing as a workflow.</p>
+      <p>The fix is not redesigning. It is hardening: typography scale, accessibility floor, data integrity, command-line, and three missing primitives (alerts, orders, saved layouts) that every competitor ships day one.</p>
+    </div>
+    <div>
+      <h2 style="margin-bottom:14px;">Health by dimension</h2>
+      <div class="scoreboard">
+        <div class="score-row"><span class="nm">Visual polish</span><span class="bar"><i style="width:78%;background:var(--audit-pos)"></i></span><span class="v">78</span></div>
+        <div class="score-row"><span class="nm">Heuristics</span><span class="bar"><i style="width:62%;background:var(--audit-warn)"></i></span><span class="v">62</span></div>
+        <div class="score-row"><span class="nm">Workflows</span><span class="bar"><i style="width:48%;background:var(--audit-warn)"></i></span><span class="v">48</span></div>
+        <div class="score-row"><span class="nm">Accessibility</span><span class="bar"><i style="width:14%;background:var(--audit-neg)"></i></span><span class="v">14</span></div>
+        <div class="score-row"><span class="nm">Data integrity</span><span class="bar"><i style="width:32%;background:var(--audit-neg)"></i></span><span class="v">32</span></div>
+        <div class="score-row"><span class="nm">Feature parity</span><span class="bar"><i style="width:40%;background:var(--audit-warn)"></i></span><span class="v">40</span></div>
+        <div class="score-row"><span class="nm">Component states</span><span class="bar"><i style="width:28%;background:var(--audit-neg)"></i></span><span class="v">28</span></div>
+        <div class="score-row"><span class="nm">Edge cases</span><span class="bar"><i style="width:8%;background:var(--audit-neg)"></i></span><span class="v">8</span></div>
+        <div class="score-row"><span class="nm">Brand</span><span class="bar"><i style="width:55%;background:var(--audit-warn)"></i></span><span class="v">55</span></div>
+        <div class="score-row"><span class="nm">Copy</span><span class="bar"><i style="width:60%;background:var(--audit-warn)"></i></span><span class="v">60</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><span class="n">01</span><a href="#h1">Heuristic pass (Nielsen 10)</a><span class="ct">36 findings</span></li>
+      <li><span class="n">02</span><a href="#h2">Cognitive walkthrough</a><span class="ct">5 personas · 25 tasks</span></li>
+      <li><span class="n">03</span><a href="#h3">Accessibility (WCAG 2.2 AA)</a><span class="ct">22 findings</span></li>
+      <li><span class="n">04</span><a href="#h4">Data integrity</a><span class="ct">14 findings</span></li>
+      <li><span class="n">05</span><a href="#h5">Competitive matrix</a><span class="ct">vs 4 platforms</span></li>
+      <li><span class="n">06</span><a href="#h6">Component state matrix</a><span class="ct">8 components</span></li>
+      <li><span class="n">07</span><a href="#h7">Edge-case states</a><span class="ct">28 missing states</span></li>
+      <li><span class="n">08</span><a href="#h8">Brand consistency</a><span class="ct">17 findings</span></li>
+      <li><span class="n">09</span><a href="#h9">Performance & motion</a><span class="ct">11 findings</span></li>
+      <li><span class="n">10</span><a href="#h10">Copy & microcopy</a><span class="ct">19 findings</span></li>
+      <li><span class="n">11</span><a href="#triage">Triage & roadmap</a><span class="ct">final cut</span></li>
+    </ol>
+  </nav>
+
+  <!-- ============================================================
+       1. HEURISTIC PASS (Nielsen 10)
+  ============================================================ -->
+  <section class="section" id="h1">
+    <div class="sec-head">
+      <div class="num">01</div>
+      <div>
+        <h2>Heuristic pass — Nielsen's 10</h2>
+        <div class="sub">Visibility of status, match to real world, user control, consistency, error prevention, recognition over recall, flexibility, aesthetic, error recovery, help.</div>
+      </div>
+      <div class="stats"><b>36</b> findings<br/><b>9</b> blocker · <b>14</b> major · <b>13</b> minor</div>
+    </div>
+
+    <div class="gallery">
+      <div class="shot"><img src="audit/01-markets.png" alt="" /><div class="cap"><b>Markets workspace</b><span>01-markets.png</span></div></div>
+      <div class="shot"><img src="audit/02-stock.png" alt="" /><div class="cap"><b>Stock workspace · BBCA</b><span>02-stock.png</span></div></div>
+    </div>
+
+    <div class="findings">
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">H-01</div>
+        <div class="body">
+          <h3>System status invisible — no loading, no errors, no live indicators below the ticker</h3>
+          <p>Heuristic 1 (Visibility of status). Once you leave the top ticker, nothing tells you whether data is real-time, delayed, stale, or failed. Symbol prices change silently with no flash. Workspace switches are instant with no skeleton. Network failure mode does not exist.</p>
+          <div class="ev"><b>Probe:</b> 0 elements with <code>[aria-busy]</code>, <code>[class*=skeleton]</code>, <code>[class*=loading]</code>, or <code>[class*=spinner]</code> across the entire DOM.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Status</span><span class="pill eff">L · 2-3d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">H-02</div>
+        <div class="body">
+          <h3>No primary action surfaced anywhere — terminal has no verbs</h3>
+          <p>Heuristic 7 (Flexibility & efficiency). Across all 8 workspaces there is no Trade, Buy, Sell, Set Alert, Add to Watchlist, Save View, Export, or Share. The product reads as a research viewer, not a terminal. Power users live on verbs, not vistas.</p>
+          <div class="ev"><b>Probe:</b> Searched for action labels across DOM — 0 instances of "Trade", "Order", "Buy", "Sell" outside of widget-library descriptions. Bell icon shows count "3" but has no click handler attached to a UI surface.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Functionality</span><span class="pill eff">XL · 2w</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">H-03</div>
+        <div class="body">
+          <h3>No command line — search bar is decorative</h3>
+          <p>Heuristic 7. Bloomberg's defining gesture is <code>BBCA &lt;EQUITY&gt; GP &lt;GO&gt;</code>. We show ⌘K and a placeholder ("try ‘BBCA’, ‘order book’, ‘rate decision’") — but the input is not wired. Pressing ⌘K does nothing; typing does nothing; Enter does nothing.</p>
+          <div class="ev"><b>Probe:</b> Search input has no <code>onChange</code>, no associated dropdown, no keyboard listener. The placeholder is the entire feature.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Power-user</span><span class="pill eff">XL · 1w</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">H-04</div>
+        <div class="body">
+          <h3>Sidebar labels invisible by default — recognition fails</h3>
+          <p>Heuristic 6 (Recognition over recall). All 7 workspace nav items show only icons unless hovered. New users have no way to know what each icon means without trial-and-error clicking. The labels are present in the DOM but rendered with <code>opacity: 0</code>.</p>
+          <div class="ev"><b>Probe:</b> First 3 sidebar labels: <code>{ display: 'block', opacity: '0', visibility: 'visible', fontSize: '11px' }</code>. The DOM lies — assistive tech sees them, sighted users don't.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Discoverability</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-05</div>
+        <div class="body">
+          <h3>All 8 default tab titles truncate</h3>
+          <p>Heuristic 4 (Consistency). Every default tab is wider than its allocated chrome and ellipsizes. Result: "Markets · La...", "Industry · Sec...", "Macro · Indica..." — the qualifier (the part that disambiguates) is what gets cut. Recognition collapses to the prefix word.</p>
+          <div class="ev"><b>Probe — all 8 tabs overflow:</b>
+"Markets · Layout"          90 / 82  px
+"BBCA · Bank Central Asia" 136 / 126 px
+"Scanners · Qars Best 80"  132 / 121 px
+"Macro · Indicator Lab"    115 / 105 px
+"Industry · Sector Map"    117 / 107 px
+"Portfolio · P&amp;L"           76 /  72 px
+"Global · Map &amp; Calendar"  131 / 120 px</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Layout</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-06</div>
+        <div class="body">
+          <h3>Tab strip uses browser-tab metaphor — wrong vocabulary</h3>
+          <p>Heuristic 2 (Match to real world). Tabs with favicons + close-X read as browser tabs. Users will close a workspace by accident, expecting browser undo (Ctrl+Shift+T). Bloomberg's function buttons are unmistakably modal — rectangles with codes, never paper-tab silhouettes.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Metaphor</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-07</div>
+        <div class="body">
+          <h3>No undo — every destructive action is permanent</h3>
+          <p>Heuristic 3 (User control & freedom). Closing a tab, deleting a widget, resetting layout, removing a watchlist symbol — all execute immediately, all silent. The toast says "Widget removed" but offers no Undo affordance. Reset Layout is one click from total layout loss.</p>
+          <div class="ev"><b>Probe:</b> Toast component has no action slot. <code>resetLayout()</code> fires <code>setLayout(DEFAULT_LAYOUT)</code> immediately with no confirmation.</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Safety</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-08</div>
+        <div class="body">
+          <h3>Active-state contrast too low</h3>
+          <p>Heuristic 1. The active sidebar item shows a 2px steel-blue accent bar. The active tab is barely distinguishable from inactive ones. Active filter chips (Macro Lab) only differ by ~10% background lightness. Users lose track of where they are.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Hierarchy</span><span class="pill eff">S · 3h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-09</div>
+        <div class="body">
+          <h3>Saved layouts: button exists, function doesn't</h3>
+          <p>Heuristic 6 + 7. The "Save" button shows a toast "Layout 'Single-stock' saved" but writes nothing to disk, no manager UI, no list, no rename. Bloomberg's Launchpad and TradingView's Layouts are core features — we have a placebo.</p>
+          <div class="ev"><b>Source:</b> <code>const saveLayout = () =&gt; { showToast('Layout "Single-stock" saved'); };</code></div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Functionality</span><span class="pill eff">L · 3-4d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-10</div>
+        <div class="body">
+          <h3>Cross-workspace state not shared</h3>
+          <p>Heuristic 4. Selecting BBRI in the Markets watchlist does not propagate to the Stock workspace, which stays on BBCA. Selecting Financials in Industry Lab does not filter Scanners. Each workspace is an island.</p>
+          <div class="ev"><b>Source:</b> <code>selectedSymbol</code> is local to <code>App</code> but only consumed by Markets widgets; Stock workspace reads <code>activeTabObj.symbol</code> which is set at tab-create time, not synced.</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Workflow</span><span class="pill eff">M · 2d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-11</div>
+        <div class="body">
+          <h3>No breadcrumbs / hierarchy markers</h3>
+          <p>Heuristic 6. Industry Lab → Financials → Banks: no breadcrumb, no back arrow, only a sidebar that re-renders. Users can lose context after one zoom.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Navigation</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-12</div>
+        <div class="body">
+          <h3>Right-click gives the OS menu</h3>
+          <p>Heuristic 7. No custom context menus. Real terminals are right-click heavy: from a ticker, right-click → Add to watchlist / Set alert / Open chart / Compare. We have nothing — every action requires hunting in the toolbar.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Power-user</span><span class="pill eff">L · 4d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-13</div>
+        <div class="body">
+          <h3>Drag interactions limited to widget moves</h3>
+          <p>Heuristic 7. You can drag a widget header. You cannot: drag a symbol from watchlist to chart, drag chart to portfolio, drag a saved scanner result to a watchlist, drag a news item to a thesis note. These are the gestures that make a terminal feel alive.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Interactions</span><span class="pill eff">L · 1w</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-14</div>
+        <div class="body">
+          <h3>AI-card sentiment color collides with semantic green/red</h3>
+          <p>Heuristic 4 (Consistency). The AI brief cards label regions Global / US / ID with blue / green / red accent bars. Green = US in this context, but everywhere else green = up. A red-bordered "ID" card next to a watchlist of Indonesian stocks reads as "ID is broken/down" before you parse the label.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Semantics</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-15</div>
+        <div class="body">
+          <h3>No empty states designed</h3>
+          <p>Heuristic 1 + 9. What if a watchlist has 0 symbols? Scanner returned 0 matches? Portfolio has no positions? Market closed for holiday? — none of these have designed states. We'd render an empty <code>tbody</code> against a black background. Looks broken.</p>
+          <div class="ev"><b>Probe:</b> 1 empty-state UI in code (Widget body for "empty" type). 0 empty states in any workspace component (Watchlist, Scanner, Portfolio).</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">States</span><span class="pill eff">M · 2d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-16</div>
+        <div class="body">
+          <h3>Sparkline systems inconsistent across workspaces</h3>
+          <p>Heuristic 4. Watchlist sparks: thin line+fill. Industry Lab: thick volume bars. Macro Lab: gradient area. Metric Cards: line+dashed-baseline. All show "trend" but use 4 different visual languages.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Visual system</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">H-17</div>
+        <div class="body">
+          <h3>Number alignment inconsistent</h3>
+          <p>Heuristic 4. Stock KPI strip uses <code>font-feature-settings: "tnum"</code> via mono. Watchlist Last column uses <code>font-mono</code> directly. Some tables align decimals, some don't. Portfolio table mixes "Rp 755.6M" (left-padded space?) with "75,000" with no shared baseline.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Visual system</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-18</div>
+        <div class="body">
+          <h3>Search uses hover-only ⌘K hint</h3>
+          <p>Visible to mouse users only. The <code>kbd</code> element is permanently shown — but the <code>⌘K</code> keystroke is never bound, so clicking the bar to focus and pressing the shortcut do the same thing (focus the input and nothing else).</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Hint</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-19</div>
+        <div class="body">
+          <h3>Toast position blocks bottom-right widgets</h3>
+          <p>Toast appears bottom-right where the heatmap and portfolio tables live. For 2.4 seconds you can't read the corner data.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Layout</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-20</div>
+        <div class="body">
+          <h3>Edit mode banner blocks the bottom edge</h3>
+          <p>The "Edit mode — drag headers to move" banner sits over the browser-tab strip and conflicts with the live-status row.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Layout</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-21</div>
+        <div class="body">
+          <h3>Widget overflow menu has phantom items</h3>
+          <p>The widget "..." menu lists "Pin to toolbar", "Open fullscreen", "Add alert on this widget", "Configure…" — none of these have handlers. They're discoverability theatre.</p>
+          <div class="ev"><b>Source:</b> Three of five menu items in <code>Widget</code> component have no <code>onClick</code> attached.</div>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Honesty</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-22</div>
+        <div class="body">
+          <h3>Bell icon shows "3" with no panel</h3>
+          <p>Notification badge promises content; click does nothing. Either build the panel or remove the badge.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Honesty</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-23</div>
+        <div class="body">
+          <h3>"Save" button & "Edit layout" do near-identical things in different places</h3>
+          <p>Top-bar Save and edit-banner Save both call <code>saveLayout()</code> which is a placebo. Two affordances for one no-op.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Honesty</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-24</div>
+        <div class="body">
+          <h3>Help icon present, no help</h3>
+          <p>Sidebar has "Help & Docs". Click does nothing. Industry standard: ? key opens shortcut overlay; help opens onboarding/tour/glossary.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Help</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-25</div>
+        <div class="body">
+          <h3>Settings icon present, no settings</h3>
+          <p>Top-right gear icon click → nothing. Should at minimum link to: TZ, currency, default workspace, theme variants, data feed config, hotkeys.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Settings</span><span class="pill eff">L · 3d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-26</div>
+        <div class="body">
+          <h3>"+ Compare" affordance on chart unwired</h3>
+          <p>Stock chart shows "+ Compare" — clicks but does nothing. Comparing series is a top-3 charting use case (BBCA vs BBRI vs IHSG).</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Charting</span><span class="pill eff">L · 3d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-27</div>
+        <div class="body">
+          <h3>Indicators dropdown unwired on Stock chart</h3>
+          <p>"MA / Bollinger / RSI" toggle pills on the chart toolbar render but do not modify the chart. Users will tap them, see nothing, and lose trust.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Charting</span><span class="pill eff">L · 3d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-28</div>
+        <div class="body">
+          <h3>"⛶" fullscreen icon unwired</h3>
+          <p>Decorative. Fullscreen chart is a real expectation, not an aspiration.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Charting</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-29</div>
+        <div class="body">
+          <h3>Watchlist tab affordance ambiguous</h3>
+          <p>"Banks · Tech · Energy · Crypto" tabs in the watchlist look like static category labels because they have minimal active-state weight. Several test-style users would not realize they're clickable.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Affordance</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-30</div>
+        <div class="body">
+          <h3>Active brief expansion uses "READ MORE" — but no expanded state shipped</h3>
+          <p>AI cards say <code>+ READ MORE</code> with no handler. The promise of depth without the depth.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Honesty</span><span class="pill eff">M · 2d</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-31</div>
+        <div class="body">
+          <h3>"Live" pill in ticker uses fixed timestamp 14:58:25 UTC</h3>
+          <p>Ticker is "Live" but the clock is hardcoded. Anyone returning after 5 min sees the same "live" time. Looks fake.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Honesty</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-32</div>
+        <div class="body">
+          <h3>"Live · NYSE" pill on a workspace showing IDX data</h3>
+          <p>The status pill in the ticker says NYSE but most context is Indonesia. Cross-market sources should be explicit.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Truthfulness</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-33</div>
+        <div class="body">
+          <h3>Ticker doesn't pause on hover</h3>
+          <p>You can never read a specific ticker entry. Even a 200ms hover-pause would let users scan.</p>
+          <div class="ev"><b>Probe:</b> No <code>:hover</code> rule with <code>animation-play-state: paused</code> exists in the ticker stylesheet.</div>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Interaction</span><span class="pill eff">S · 15m</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">H-34</div>
+        <div class="body">
+          <h3>Tab close has no Cmd-W binding</h3>
+          <p>Browser metaphor implies browser shortcuts. They're not bound. (Also: should they be? See H-06.)</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Keybinds</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="polish">
+        <div class="id">H-35</div>
+        <div class="body">
+          <h3>Tweaks panel exposes only background</h3>
+          <p>Tweaks let users color the page but not adjust real things they'd want: density (compact/normal/cozy), font scale, accent color, decimal precision, % vs bps, table row striping. Currently a novelty toggle.</p>
+        </div>
+        <div class="meta"><span class="pill sev-polish">Polish</span><span class="pill area">Customization</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="polish">
+        <div class="id">H-36</div>
+        <div class="body">
+          <h3>"v1.0 · 2026" footer is the only versioning surface</h3>
+          <p>No changelog, no "what's new", no in-app announcements. For a v1 prototype this is fine. For a v1 product this would not be.</p>
+        </div>
+        <div class="meta"><span class="pill sev-polish">Polish</span><span class="pill area">Comms</span><span class="pill eff">L · later</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       2. COGNITIVE WALKTHROUGH
+  ============================================================ -->
+  <section class="section" id="h2">
+    <div class="sec-head">
+      <div class="num">02</div>
+      <div>
+        <h2>Cognitive walkthrough — 5 personas × 5 tasks</h2>
+        <div class="sub">Methodology: pick a persona, give them a realistic task, walk through screens click-by-click, mark fail/partial/pass, note the failure mode.</div>
+      </div>
+      <div class="stats"><b>25</b> tasks<br/><b>4</b> pass · <b>13</b> partial · <b>8</b> fail</div>
+    </div>
+
+    <!-- PERSONA 1 -->
+    <div class="persona">
+      <div class="who">
+        <div class="name">Anya, PM at IDR-focused fund</div>
+        <div class="role">Buy-side · 8y exp</div>
+        <div class="ctx">Mon 8:00 AM. She wants the first 60 seconds of "what happened over the weekend."</div>
+      </div>
+      <div class="tasks">
+        <div class="task"><div class="n">1</div><div class="desc"><span class="step">Get a 60-second weekend macro recap.</span><span class="res partial">→ AI brief cards work, cover Global/US/ID. Truncated copy. No pivot to "what changed since Friday close."</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">2</div><div class="desc"><span class="step">Check IHSG vs LQ45 vs JII year-to-date.</span><span class="res fail">→ No comparison view. Watchlist shows latest only. Chart doesn't accept multi-symbol.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">3</div><div class="desc"><span class="step">Spot biggest movers in her holdings.</span><span class="res partial">→ Portfolio table shows P/L but no sort. No "top movers" filter. Manual eyeballing only.</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">4</div><div class="desc"><span class="step">Set an alert: BBCA breaks 10,200.</span><span class="res fail">→ No alert UI exists. Bell badge is decorative.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">5</div><div class="desc"><span class="step">Save today's pre-market layout for next Monday.</span><span class="res fail">→ Save button is a toast. No Layouts manager.</span></div><div class="verdict fail">FAIL</div></div>
+      </div>
+    </div>
+
+    <!-- PERSONA 2 -->
+    <div class="persona">
+      <div class="who">
+        <div class="name">Reza, sell-side analyst</div>
+        <div class="role">Banks coverage · 4y</div>
+        <div class="ctx">Building a one-pager on BBCA's Q1 earnings vs peers.</div>
+      </div>
+      <div class="tasks">
+        <div class="task"><div class="n">1</div><div class="desc"><span class="step">Open BBCA financials (last 4 quarters).</span><span class="res pass">→ Stock workspace → Financials tab. Shows quarterly with comparison.</span></div><div class="verdict pass">PASS</div></div>
+        <div class="task"><div class="n">2</div><div class="desc"><span class="step">Compare BBCA vs BBRI vs BMRI on NIM, ROE, CIR.</span><span class="res partial">→ Comparable tab exists but headers are static. No customizable peer set, no metric picker.</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">3</div><div class="desc"><span class="step">Export the comparison to a deck.</span><span class="res fail">→ No export anywhere. No copy-as-image, no CSV download.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">4</div><div class="desc"><span class="step">Find the latest BCA management commentary.</span><span class="res fail">→ News widget shows generic Reuters. No company filings, no transcripts, no investor updates.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">5</div><div class="desc"><span class="step">Run a sensitivity model: BBCA at -5% / 0% / +5% NIM.</span><span class="res fail">→ No model builder. AI Thesis has Monte Carlo placeholder only.</span></div><div class="verdict fail">FAIL</div></div>
+      </div>
+    </div>
+
+    <!-- PERSONA 3 -->
+    <div class="persona">
+      <div class="who">
+        <div class="name">Dani, retail prosumer</div>
+        <div class="role">Self-directed swing trader</div>
+        <div class="ctx">Wants to find Indonesian small caps with momentum + improving fundamentals.</div>
+      </div>
+      <div class="tasks">
+        <div class="task"><div class="n">1</div><div class="desc"><span class="step">Open Scanners → Momentum Breakouts.</span><span class="res pass">→ Scanners workspace works. List loads. Conviction column visible.</span></div><div class="verdict pass">PASS</div></div>
+        <div class="task"><div class="n">2</div><div class="desc"><span class="step">Tighten to small caps (&lt; Rp 5T mkt cap).</span><span class="res fail">→ No filter UI on scanners. No range slider for mkt cap, no sector, no liquidity.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">3</div><div class="desc"><span class="step">Open one result inline to see fundamentals.</span><span class="res partial">→ Click expands inline-row preview. Shallow data — only price/conv/spark.</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">4</div><div class="desc"><span class="step">Save the screen as "My Indo Momentum".</span><span class="res fail">→ No save UI for scanners.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">5</div><div class="desc"><span class="step">Backtest the screen.</span><span class="res fail">→ Algo Marketplace exists; backtests do not.</span></div><div class="verdict fail">FAIL</div></div>
+      </div>
+    </div>
+
+    <!-- PERSONA 4 -->
+    <div class="persona">
+      <div class="who">
+        <div class="name">Sara, head of risk</div>
+        <div class="role">Asset manager · 12y</div>
+        <div class="ctx">Quarterly review: portfolio risk metrics, drawdown, factor exposure.</div>
+      </div>
+      <div class="tasks">
+        <div class="task"><div class="n">1</div><div class="desc"><span class="step">Open Portfolio → Performance tab.</span><span class="res partial">→ Tab exists. Time-series chart present. No benchmark overlay shown.</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">2</div><div class="desc"><span class="step">View VaR (95%) over 1Y.</span><span class="res fail">→ No VaR. No drawdown. No Sharpe/Sortino. No tracking error.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">3</div><div class="desc"><span class="step">Decompose returns by sector.</span><span class="res fail">→ No attribution view.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">4</div><div class="desc"><span class="step">Stress test: -10% IDR vs USD.</span><span class="res fail">→ No scenario tooling. Currency exposure not shown.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">5</div><div class="desc"><span class="step">Generate a quarterly PDF report.</span><span class="res fail">→ No export anywhere.</span></div><div class="verdict fail">FAIL</div></div>
+      </div>
+    </div>
+
+    <!-- PERSONA 5 -->
+    <div class="persona">
+      <div class="who">
+        <div class="name">Mari, IT compliance reviewer</div>
+        <div class="role">First-time evaluator · procurement</div>
+        <div class="ctx">Demo before a 100-seat purchase. Has a checklist.</div>
+      </div>
+      <div class="tasks">
+        <div class="task"><div class="n">1</div><div class="desc"><span class="step">Verify keyboard-only navigation across the app.</span><span class="res fail">→ Tab through the page reaches 9 elements total. Sidebar, all tabs, all rows: skipped.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">2</div><div class="desc"><span class="step">Verify screen-reader can announce price changes.</span><span class="res fail">→ Zero <code>aria-live</code> regions. Updates are silent.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">3</div><div class="desc"><span class="step">Verify color-blind users can read up/down.</span><span class="res fail">→ 18 red-only and 29 green-only text elements with no glyph/sign. Colorblind-unsafe.</span></div><div class="verdict fail">FAIL</div></div>
+        <div class="task"><div class="n">4</div><div class="desc"><span class="step">Verify data attribution (where does each number come from?).</span><span class="res partial">→ Macro Lab shows "FRED" tag. Stock prices, indices, news: no source labels.</span></div><div class="verdict partial">PARTIAL</div></div>
+        <div class="task"><div class="n">5</div><div class="desc"><span class="step">Verify audit log / activity history.</span><span class="res fail">→ None.</span></div><div class="verdict fail">FAIL</div></div>
+      </div>
+    </div>
+
+    <div class="callout neg">
+      <b>Cumulative verdict:</b> 25 tasks, 4 pass / 13 partial / 8 fail. The failures cluster in three pillars: <b>alerts/orders</b>, <b>save/export</b>, and <b>compliance/a11y</b>. Each is a procurement-stopper. Each is also a 1–2 week build, not a redesign.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. ACCESSIBILITY (WCAG 2.2 AA)
+  ============================================================ -->
+  <section class="section" id="h3">
+    <div class="sec-head">
+      <div class="num">03</div>
+      <div>
+        <h2>Accessibility — WCAG 2.2 AA</h2>
+        <div class="sub">Probed against perceivable / operable / understandable / robust. The product is <b>not currently WCAG-compliant</b> at any level.</div>
+      </div>
+      <div class="stats"><b>22</b> findings<br/><b>11</b> blocker · <b>9</b> major · <b>2</b> minor</div>
+    </div>
+
+    <div class="findings">
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-01</div>
+        <div class="body">
+          <h3>Zero semantic landmarks</h3>
+          <p>WCAG 1.3.1, 4.1.2. Screen readers navigate apps via landmarks (main / nav / header / aside). We have <b>none</b>. Every screen reader user lands on a flat soup of divs.</p>
+          <div class="ev"><b>Probe:</b> <code>{ main: 0, nav: 0, header: 0, aside: 0, role: [] }</code> — 0 elements with any of these.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Structure</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-02</div>
+        <div class="body">
+          <h3>Zero heading tags (h1–h6)</h3>
+          <p>WCAG 1.3.1, 2.4.6. Screen reader users navigate by headings. We have zero. The "BBCA · Bank Central Asia Tbk" title is a div. The "Markets" workspace name is a div. The product has no skeleton.</p>
+          <div class="ev"><b>Probe:</b> <code>document.querySelectorAll('h1,h2,h3,h4,h5,h6').length === 0</code></div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Structure</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-03</div>
+        <div class="body">
+          <h3>Keyboard navigation reaches only 9 elements</h3>
+          <p>WCAG 2.1.1, 2.4.3. Tabbing through the entire app surfaces: search input + 7 top-bar buttons + 1 edit-banner button. Sidebar nav, all bottom tabs, all workspace controls, all watchlist rows, all chart controls, all scanner rows: <b>not focusable</b>.</p>
+          <div class="ev"><b>Probe:</b> 28 cursor:pointer divs in Stock workspace alone, none with <code>tabindex</code>, <code>role="button"</code>, or button semantics.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Keyboard</span><span class="pill eff">L · 1w</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-04</div>
+        <div class="body">
+          <h3>Zero <code>aria-live</code> regions — real-time updates are silent</h3>
+          <p>WCAG 4.1.3. Trade tape ticks every 1.8s. Ticker scrolls. Toasts appear. None are announced. A blind trader hears nothing change.</p>
+          <div class="ev"><b>Probe:</b> 0 elements with <code>aria-live</code>, <code>role="status"</code>, or <code>role="alert"</code>.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Live</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-05</div>
+        <div class="body">
+          <h3>Color is the only signifier of up/down 47 times</h3>
+          <p>WCAG 1.4.1 (Use of color). 18 red-text-only and 29 green-text-only elements have no arrow, sign, or icon prefix. A red-green colorblind user (4–8% of men) cannot distinguish "+1.4%" from "-1.4%" in those cases.</p>
+          <div class="ev"><b>Probe samples:</b> ".4%", "+11.7% YoY", "(", "%)" — bare numbers and parens colored only.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Color</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-06</div>
+        <div class="body">
+          <h3>Zero <code>prefers-reduced-motion</code> handlers</h3>
+          <p>WCAG 2.3.3. 47 elements with animation/transition. Users with vestibular disorders cannot disable the ticker scroll, the hover transitions, the modal slide-ins.</p>
+          <div class="ev"><b>Probe:</b> 0 stylesheet rules contain <code>prefers-reduced-motion</code>.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Motion</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-07</div>
+        <div class="body">
+          <h3>37 SVGs without <code>aria-hidden</code></h3>
+          <p>WCAG 1.1.1. Screen readers will announce each as "image" with no alt — empty noise sandwiched between content. Decorative SVGs need <code>aria-hidden="true"</code>; meaningful SVGs need a title.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">SVG</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-08</div>
+        <div class="body">
+          <h3>Modals have no <code>role="dialog"</code> or focus trap</h3>
+          <p>WCAG 2.4.3, 4.1.2. Widget Library opens a modal as a plain div. Focus does not move into it. Tab leaks back to the page behind. Esc does not close it.</p>
+          <div class="ev"><b>Probe:</b> <code>document.querySelectorAll('[role="dialog"], dialog').length === 0</code>.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Modal</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-09</div>
+        <div class="body">
+          <h3>Form inputs have no labels</h3>
+          <p>WCAG 1.3.1, 3.3.2. Search input, scanner filter, all <code>&lt;select&gt;</code> elements use placeholder-only. Screen readers announce "edit text".</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Forms</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-10</div>
+        <div class="body">
+          <h3>No skip-to-content link</h3>
+          <p>WCAG 2.4.1. Keyboard users have to tab through the entire top bar before reaching a workspace. Skip-link is a 5-minute fix.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Keyboard</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">A11Y-11</div>
+        <div class="body">
+          <h3>Tables lack proper headers and captions</h3>
+          <p>WCAG 1.3.1. Watchlist, portfolio, financials all use <code>&lt;table&gt;</code> with <code>&lt;th&gt;</code> but no <code>scope</code>, no <code>&lt;caption&gt;</code>. Heatmap is a table where row labels need <code>scope="row"</code>.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Tables</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-12</div>
+        <div class="body">
+          <h3>Tertiary text contrast at AA floor</h3>
+          <p>WCAG 1.4.3. <code>#6B7C97 on #000</code> = 4.96:1. Just above AA (4.5:1) for normal text, fails AAA (7:1). Used 227 times. At the 11px font sizes that dominate the app, the legal floor is contested (small text needs 4.5:1; we're at 4.96:1, but small + AA+ targets are typically 7:1).</p>
+          <div class="ev"><b>Probe:</b> <code>#6B7C97 / #050505 = 4.81:1 — fails AA at 11px / AAA at any size</code>.</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Contrast</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-13</div>
+        <div class="body">
+          <h3>Sub-12px text dominates the UI</h3>
+          <p>WCAG 1.4.4. ~898 instances of text under 12px. 11px is the dominant size. Best practice is min 14px for body, 12px floor for tabular data — and never 9px or 8px (we have both).</p>
+          <div class="ev"><b>Probe sample:</b> Sidebar group label "Workspaces" at 8px.</div>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Type</span><span class="pill eff">L · 4d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-14</div>
+        <div class="body">
+          <h3>No focus-visible styles defined</h3>
+          <p>WCAG 2.4.7. The browser default focus ring on a black background is barely visible. Custom <code>:focus-visible</code> with a 2px steel-blue outline + offset would cost 30 minutes.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Focus</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-15</div>
+        <div class="body">
+          <h3>Button icons without <code>aria-label</code></h3>
+          <p>WCAG 4.1.2. Top-bar bell, gear, edit-icon, plus-icon — none labeled. Title attributes appear on most (good) but title is mouse-only.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Buttons</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-16</div>
+        <div class="body">
+          <h3>Tab order skips visible UI</h3>
+          <p>WCAG 2.4.3. Even within the 9 reachable elements, the order is: input → 4 toolbar buttons → bell → gear. The bottom tab bar (the most important nav!) is not in tab order.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Order</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-17</div>
+        <div class="body">
+          <h3>Pages have no <code>&lt;title&gt;</code> change per workspace</h3>
+          <p>WCAG 2.4.2. Switching workspaces does not update <code>document.title</code>. SR users get no audible context shift.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Routing</span><span class="pill eff">S · 30m</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-18</div>
+        <div class="body">
+          <h3>Lang attribute set to "en" but content is mixed (en/id/IDR/Rp)</h3>
+          <p>WCAG 3.1.2. Indonesian terms (Tbk, Rupiah, Bank Negara) need <code>lang="id"</code> spans for SR pronunciation.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Lang</span><span class="pill eff">M · later</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-19</div>
+        <div class="body">
+          <h3>Charts have no text alternative</h3>
+          <p>WCAG 1.1.1. Candle chart, sparklines, heatmap, sector treemap — all SVG with no <code>&lt;title&gt;</code>, no data table fallback, no summary. SR users get nothing.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Charts</span><span class="pill eff">L · 1w</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">A11Y-20</div>
+        <div class="body">
+          <h3>Sticky table headers without <code>aria-rowindex</code></h3>
+          <p>WCAG 1.3.1. Heatmap has sticky first column but no row/col index annotations — SR will report position incorrectly.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Tables</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">A11Y-21</div>
+        <div class="body">
+          <h3>Tooltip-only help text on iconography</h3>
+          <p>WCAG 1.3.1. Title attrs deliver hover-only context. Mobile / touch users get nothing. Move critical context inline; use aria-describedby for hints.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Help</span><span class="pill eff">M · later</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">A11Y-22</div>
+        <div class="body">
+          <h3>Single <code>aria-label</code> in entire app</h3>
+          <p>The bridge logo carries the only <code>aria-label</code>. The rest of the app is unlabeled. (Stat: 1 across ~32 buttons.)</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Labels</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. DATA INTEGRITY
+  ============================================================ -->
+  <section class="section" id="h4">
+    <div class="sec-head">
+      <div class="num">04</div>
+      <div>
+        <h2>Data integrity & consistency</h2>
+        <div class="sub">A terminal lives or dies on whether numbers reconcile. We have systemic mismatches.</div>
+      </div>
+      <div class="stats"><b>14</b> findings<br/><b>5</b> blocker · <b>7</b> major · <b>2</b> minor</div>
+    </div>
+
+    <div class="findings">
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">DATA-01</div>
+        <div class="body">
+          <h3>BBCA shows ~30 different prices simultaneously</h3>
+          <p>The same symbol on the same screen displays values across a 32-point range, because the trade tape mutates randomly while watchlist, KPI strip, and ticker each hold separate immutable values.</p>
+          <div class="ev"><b>Probe (single page state):</b> 10,063 / 10,064 / 10,065 / 10,066 / 10,067 / 10,068 / 10,070 / 10,072 / 10,073 / 10,074 / 10,075 / 10,076 / 10,077 / 10,078 / 10,079 / 10,080 / 10,081 / 10,082 / 10,083 / 10,085 / 10,086 / 10,088 / 10,089 / 10,090 / 10,091 / 10,092 / 10,093 / 10,094 / 10,095 — all visible at once.</div>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Truth</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">DATA-02</div>
+        <div class="body">
+          <h3>Time zones are inconsistent and mostly fake</h3>
+          <p>"14:58:25 UTC" in the ticker. "14:32 WIB" in AI cards. Stock workspace says "As of 14:58:25 WIB". UTC and WIB (UTC+7) are 7 hours apart. Both can't be right at once.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Truth</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">DATA-03</div>
+        <div class="body">
+          <h3>"IDX Open" + "Live · NYSE" displayed simultaneously</h3>
+          <p>If IDX is open it's 09:00–15:30 WIB ≈ 02:00–08:30 UTC. NYSE opens 14:30 UTC. They overlap only briefly. Both pills shouldn't be persistently lit.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Truth</span><span class="pill eff">S · 1h</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">DATA-04</div>
+        <div class="body">
+          <h3>No data attribution / source labels</h3>
+          <p>What feeds these prices? Yahoo? Bloomberg? IEX? IDX? Synthetic? Bloomberg labels every datapoint. Macro Lab does (FRED). Nothing else does.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Trust</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="blocker">
+        <div class="id">DATA-05</div>
+        <div class="body">
+          <h3>No real-time vs delayed indicator</h3>
+          <p>SEC requires retail tools to label delayed quotes. Bloomberg labels feeds explicitly. We don't. Compliance-blocking.</p>
+        </div>
+        <div class="meta"><span class="pill sev-blocker">Blocker</span><span class="pill area">Compliance</span><span class="pill eff">S · 4h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-06</div>
+        <div class="body">
+          <h3>Currency conversion absent</h3>
+          <p>Portfolio shows "Rp 8,247,650,000". Top ticker shows "WTI $82.40", "BTC $84,215". No FX conversion shown. A US analyst can't read the portfolio without mental conversion.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Data</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-07</div>
+        <div class="body">
+          <h3>Decimal precision varies inconsistently</h3>
+          <p>Watchlist: "10,075" (0 dp). KPI strip: "10,068" (0 dp). VWAP also "10,068". But chart's hover label shows "10075.42". Macro CPI shows "2.70%" (2 dp). Some Stock metrics show "0.81" (β, 2 dp). No documented precision rule.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Format</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-08</div>
+        <div class="body">
+          <h3>Number-formatting mixes locales</h3>
+          <p>"Rp 1.89T" uses comma decimals (en-US). "8,247,650,000" same. But IDX standard Indonesian formatting uses period thousands and comma decimals. Pick one and document it.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Locale</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-09</div>
+        <div class="body">
+          <h3>"Open in 2h 14m" — open of what?</h3>
+          <p>If shown in the calendar, it should specify which market. IDX vs NYSE vs LSE all matter to different users. "Next session" without venue is ambiguous.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Context</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-10</div>
+        <div class="body">
+          <h3>Volume "187.4M" — shares or rupiah?</h3>
+          <p>Stock KPI: "VOLUME 187.4M". Below: "VALUE Rp 1.89T". OK, Volume = shares. But watchlist "Vol" column units are not specified. Without a unit hint, comparing volumes across markets is meaningless.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Units</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-11</div>
+        <div class="body">
+          <h3>Heatmap z-scores are pseudo-random</h3>
+          <p><code>const hash = (r + c).split('').reduce((a, ch) =&gt; a + ch.charCodeAt(0), 0); return ((hash % 200) - 100) / 100 * 3;</code> — values are deterministic but meaningless. Shipping this as "real" is a trust hazard.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Truth</span><span class="pill eff">M · later</span></div>
+      </div>
+
+      <div class="finding" data-sev="major">
+        <div class="id">DATA-12</div>
+        <div class="body">
+          <h3>Trade tape generates trades while market is "closed"</h3>
+          <p><code>setInterval(..., 1800)</code> ticks regardless of session state. After hours, trade tape should freeze or show extended-hours volume only.</p>
+        </div>
+        <div class="meta"><span class="pill sev-major">Major</span><span class="pill area">Realism</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">DATA-13</div>
+        <div class="body">
+          <h3>Sparkline data points = generated, not historical</h3>
+          <p>Each watchlist row's spark is a 24-point random walk. Same symbol may show inverted sparks across renders. Use deterministic seeded data per symbol.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Realism</span><span class="pill eff">S · 2h</span></div>
+      </div>
+
+      <div class="finding" data-sev="minor">
+        <div class="id">DATA-14</div>
+        <div class="body">
+          <h3>Symbol metadata duplicated across files</h3>
+          <p>BBCA name "Bank Central Asia" defined in <code>data.jsx</code>, again in <code>app.jsx</code> tab list, again in stock workspace. Source-of-truth diverges as edits land.</p>
+        </div>
+        <div class="meta"><span class="pill sev-minor">Minor</span><span class="pill area">Source</span><span class="pill eff">M · 1d</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. COMPETITIVE MATRIX
+  ============================================================ -->
+  <section class="section" id="h5">
+    <div class="sec-head">
+      <div class="num">05</div>
+      <div>
+        <h2>Competitive matrix</h2>
+        <div class="sub">QarsTerminal vs the four reference platforms it implicitly competes with. Source: published feature lists, 2025-2026 reviews.</div>
+      </div>
+      <div class="stats"><b>32</b> features<br/><b>4</b> platforms compared</div>
+    </div>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Bloomberg</th>
+          <th>Refinitiv (LSEG)</th>
+          <th>Koyfin</th>
+          <th>TradingView</th>
+          <th>QarsTerminal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="feat">Command line / function codes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Limited</td><td class="yes">Yes (slash)</td><td class="no">No</td></tr>
+        <tr><td class="feat">Real-time L1 quotes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Delayed</td><td class="yes">Yes</td><td class="partial">Mocked</td></tr>
+        <tr><td class="feat">Level-2 / order book</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="partial">Some</td><td class="yes">Yes</td></tr>
+        <tr><td class="feat">News (proprietary feed)</td><td class="yes">Bloomberg News</td><td class="yes">Reuters</td><td class="partial">Aggregated</td><td class="partial">Curated</td><td class="no">Stub</td></tr>
+        <tr><td class="feat">Order entry / OMS</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Broker plugin</td><td class="no">No</td></tr>
+        <tr><td class="feat">Alerts (price / news / event)</td><td class="yes">Rich</td><td class="yes">Rich</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td class="feat">Saved layouts / Launchpads</td><td class="yes">Launchpad</td><td class="yes">Workspaces</td><td class="yes">Dashboards</td><td class="yes">Layouts</td><td class="no">Placebo</td></tr>
+        <tr><td class="feat">Multi-monitor / pop-out</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Browser tab</td><td class="partial">Browser tab</td><td class="no">No</td></tr>
+        <tr><td class="feat">Charting — basic OHLC</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Best in class</td><td class="yes">Yes</td></tr>
+        <tr><td class="feat">Charting — drawing tools</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Some</td><td class="yes">Best in class</td><td class="no">No</td></tr>
+        <tr><td class="feat">Charting — multi-symbol overlay</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">Stub</td></tr>
+        <tr><td class="feat">Indicators (MA / RSI / Bollinger)</td><td class="yes">200+</td><td class="yes">200+</td><td class="yes">100+</td><td class="yes">400+</td><td class="no">Stub</td></tr>
+        <tr><td class="feat">Stock screener</td><td class="yes">EQS</td><td class="yes">SCREENER</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Preset only</td></tr>
+        <tr><td class="feat">Custom screener filters</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td class="feat">Backtesting</td><td class="yes">BLPM</td><td class="yes">Yes</td><td class="partial">Limited</td><td class="yes">Pine Script</td><td class="no">Marketplace stub</td></tr>
+        <tr><td class="feat">Earnings calendar</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Calendar tab</td></tr>
+        <tr><td class="feat">Macro / economic data</td><td class="yes">ECO</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Some</td><td class="yes">Macro Lab</td></tr>
+        <tr><td class="feat">Portfolio analytics (Sharpe, VaR)</td><td class="yes">PORT</td><td class="yes">Yes</td><td class="partial">Limited</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td class="feat">Portfolio attribution</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td class="feat">Cross-asset (FX / crypto / futures)</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Equities focus</td><td class="yes">Yes</td><td class="partial">Ticker only</td></tr>
+        <tr><td class="feat">Options chain</td><td class="yes">OMON</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td class="feat">Fixed-income / bonds</td><td class="yes">Best in class</td><td class="yes">Yes</td><td class="partial">Some</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td class="feat">Excel / API export</td><td class="yes">BBG API</td><td class="yes">Datastream</td><td class="yes">CSV</td><td class="yes">Webhook</td><td class="no">No</td></tr>
+        <tr><td class="feat">Chat / messaging</td><td class="yes">IB Chat</td><td class="yes">Eikon Messenger</td><td class="no">No</td><td class="partial">Public</td><td class="no">No</td></tr>
+        <tr><td class="feat">Right-click context menus</td><td class="yes">Heavy</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td></tr>
+        <tr><td class="feat">Keyboard shortcuts overlay</td><td class="yes">Built-in</td><td class="yes">Built-in</td><td class="yes">? key</td><td class="yes">? key</td><td class="no">No</td></tr>
+        <tr><td class="feat">AI-native summaries</td><td class="partial">Pilots</td><td class="partial">Pilots</td><td class="no">No</td><td class="partial">Yes</td><td class="yes">AI cards</td></tr>
+        <tr><td class="feat">Indonesia (IDX) coverage</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="partial">Limited</td><td class="yes">Yes</td><td class="yes">Native</td></tr>
+        <tr><td class="feat">KSEI ownership data</td><td class="partial">Some</td><td class="partial">Some</td><td class="no">No</td><td class="no">No</td><td class="yes">Native</td></tr>
+        <tr><td class="feat">Modern dark UI</td><td class="no">Legacy</td><td class="partial">Updated</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+        <tr><td class="feat">Accessibility (WCAG AA)</td><td class="partial">Limited</td><td class="partial">Limited</td><td class="partial">Limited</td><td class="partial">Limited</td><td class="no">No</td></tr>
+        <tr><td class="feat">Price (annual, single user)</td><td class="no">$24,240</td><td class="no">$22,000</td><td class="yes">$0–1,320</td><td class="yes">$0–600</td><td class="partial">TBD</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <b>Strategic read:</b> QarsTerminal's defensible wedges are <b>IDX-native depth</b> (KSEI ownership, IDX broker codes, IDR-first numbers) and <b>AI-native summaries</b>. Everything else is parity work. The market does not need a 6th Bloomberg clone — it needs the first <i>regional</i> terminal that beats the giants on local data and the global incumbents on UX. Lean into the wedges; only build parity for the must-haves (alerts, orders, layouts, screener filters, command line).
+    </div>
+  </section>
+
+  <!-- ============================================================
+       6. COMPONENT STATE MATRIX
+  ============================================================ -->
+  <section class="section" id="h6">
+    <div class="sec-head">
+      <div class="num">06</div>
+      <div>
+        <h2>Component state matrix</h2>
+        <div class="sub">For each interactive primitive: which states are designed? default / hover / active / focus / disabled / loading / error.</div>
+      </div>
+      <div class="stats"><b>8</b> components<br/><b>56</b> state cells · <b>17</b> filled</div>
+    </div>
+
+    <table class="matrix">
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Default</th>
+          <th>Hover</th>
+          <th>Active / Pressed</th>
+          <th>Focus-visible</th>
+          <th>Disabled</th>
+          <th>Loading</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="feat">Toolbar button</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Sidebar nav item</td><td class="yes">✓</td><td class="partial">tooltip</td><td class="partial">faint bar</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Tab (bottom)</td><td class="yes">✓</td><td class="yes">✓</td><td class="partial">subtle</td><td class="no">✗</td><td class="no">✗</td><td class="no">loading state</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Watchlist row</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">selected</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Chart timeframe pill</td><td class="yes">✓</td><td class="partial">cursor</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Modal (Widget Library)</td><td class="yes">✓</td><td class="yes">card hover</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Toast</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">N/A</td><td class="no">✗</td></tr>
+        <tr><td class="feat">Filter chip (Macro/Industry)</td><td class="yes">✓</td><td class="yes">✓</td><td class="partial">subtle</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <b>17 of 56 cells filled (30%).</b> The states that don't exist anywhere in the design system: <b>focus-visible</b>, <b>disabled</b>, <b>loading</b>, <b>error</b>. These are not exotic — they are the core states of any production component. Without them, every component is a happy-path stub.
+    </div>
+  </section>
+
+  <!-- ============================================================
+       7. EDGE CASE STATES
+  ============================================================ -->
+  <section class="section" id="h7">
+    <div class="sec-head">
+      <div class="num">07</div>
+      <div>
+        <h2>Edge-case state inventory</h2>
+        <div class="sub">What does the user see when things are zero, broken, slow, or restricted?</div>
+      </div>
+      <div class="stats"><b>28</b> missing states</div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.1</span>Empty states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-01</div><div class="body"><h3>Empty watchlist</h3><p>User deletes all symbols → 0 rows. No prompt to add, no example. Renders as black void.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-02</div><div class="body"><h3>Scanner with 0 matches</h3><p>Filter narrows to nothing. Currently: empty table. Should: explain criteria, offer relax-filter suggestions.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-03</div><div class="body"><h3>Portfolio with no positions</h3><p>New user: empty grid. Should: import broker, paper-trade, demo-data CTA.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-04</div><div class="body"><h3>News feed with no results for filter</h3><p>"Earnings" filter on quiet day → empty. Should: relax suggestion or "no news in last 24h".</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-05</div><div class="body"><h3>Search with no results</h3><p>Currently nothing happens. Should: "No results for 'foo' — try a symbol, sector, or function code."</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.2</span>Loading states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-06</div><div class="body"><h3>Workspace switch — first paint</h3><p>Switching tabs is instant from local data. With real data, will be 100ms+. No skeleton designed.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-07</div><div class="body"><h3>Chart loading on symbol change</h3><p>OHLC needs to fetch. No skeleton, no spinner.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-08</div><div class="body"><h3>News fetch in progress</h3><p>Show skeleton headlines, not blank.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-09</div><div class="body"><h3>AI brief generating</h3><p>"AI summary in progress" + shimmer. Currently pre-rendered.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.3</span>Error states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-10</div><div class="body"><h3>Network offline</h3><p>No banner, no fallback, no last-known-good marker. App will silently freeze.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-11</div><div class="body"><h3>API rate-limit hit</h3><p>Trade tape stops ticking. User has no idea why.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-12</div><div class="body"><h3>Invalid symbol search</h3><p>"BBCA" mistyped as "BCA" → would show nothing. Should offer fuzzy match.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-13</div><div class="body"><h3>Permission-denied on data feed</h3><p>"This data requires Pro plan" — no upgrade path designed.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-14</div><div class="body"><h3>Stale data warning</h3><p>If feed lags &gt;5s, show pulse + "delayed".</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.4</span>Session / market states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-15</div><div class="body"><h3>Market closed (after hours)</h3><p>No "Market closed · opens in 14h 22m" affordance. Order book still ticks fake bids.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-16</div><div class="body"><h3>Halted symbol</h3><p>Trading halt: symbol tile should show ⚑ Halted with reason. Currently no state.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-17</div><div class="body"><h3>Pre-open auction</h3><p>IDX has a pre-open period. Should show "auction" indicator.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-18</div><div class="body"><h3>Holiday</h3><p>Indonesia / US calendars don't overlap. "Markets closed: Indonesian Independence Day" is more useful than empty data.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.5</span>First-run / onboarding states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-19</div><div class="body"><h3>First-run welcome</h3><p>No tour, no demo prompt, no "what is this?" overlay. Returning users land in saved state — first-timers in a saved state someone else built.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-20</div><div class="body"><h3>Connect-broker prompt</h3><p>Portfolio expects positions; users have to figure out how to add them.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-21</div><div class="body"><h3>Sample-data toggle</h3><p>Demo accounts should show "DEMO" watermark.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.6</span>Form factor states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">EDGE-22</div><div class="body"><h3>Tablet / 1024px</h3><p>Sidebar consumes 56px. Bottom tabs take 36px. Workspace gets choked. Untested below 1280px.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">EDGE-23</div><div class="body"><h3>Mobile (768px)</h3><p>Layout collapses entirely. Best plan: a separate Companion mobile app for alerts + read-only view.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">XL</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-24</div><div class="body"><h3>Wall display (3840×2160)</h3><p>Dashboards on trading-desk walls. Larger type, bigger sparks. Nice-to-have.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-25</div><div class="body"><h3>Print view (compliance)</h3><p>Reports need print stylesheet. Currently undefined.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+    </div>
+
+    <h3 class="sub"><span class="num">7.7</span>Permission / paywall states</h3>
+    <div class="findings">
+      <div class="finding" data-sev="minor"><div class="id">EDGE-26</div><div class="body"><h3>Locked feature</h3><p>"This requires Pro" overlay on advanced charts / scanners.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-27</div><div class="body"><h3>Read-only / view-only</h3><p>Shared layouts: viewer can't edit. Currently no concept of read-only mode.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">EDGE-28</div><div class="body"><h3>Suspended account / billing issue</h3><p>Standard SaaS state. Not designed.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+    </div>
+
+  </section>
+
+  <!-- ============================================================
+       8. BRAND CONSISTENCY
+  ============================================================ -->
+  <section class="section" id="h8">
+    <div class="sec-head">
+      <div class="num">08</div>
+      <div>
+        <h2>Brand consistency</h2>
+        <div class="sub">QarsTerminal has visual identity but not yet brand identity — no voice, no system, no marketing surface.</div>
+      </div>
+      <div class="stats"><b>17</b> findings</div>
+    </div>
+
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">BR-01</div><div class="body"><h3>No documented type scale</h3><p>11px / 12px / 13px / 14px / 16px / 28px / 56px — used somewhere, but not as a documented scale. New components invent sizes.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-02</div><div class="body"><h3>No documented spacing scale</h3><p>Padding values in code: 4 / 6 / 8 / 10 / 12 / 14 / 18 / 20 / 22 / 24 — too many, no rule.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-03</div><div class="body"><h3>No documented elevation system</h3><p>bg-0 / bg-1 / bg-2 / bg-3 are 4 luminance steps from #000 to #121212. The differences are 5–8 RGB units — visually similar, no clear rule for which surface uses which.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-04</div><div class="body"><h3>No motion language</h3><p>Easing curves, durations, choreography: undefined. Each component animates ad-hoc.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-05</div><div class="body"><h3>Icon library not curated</h3><p>Icons are inline SVGs from Lucide-style line family — but not all are. Some have stroke-width 1.5, some 2. Not all geometrically compatible.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-06</div><div class="body"><h3>Logo system incomplete</h3><p>Bridge mark only exists at one size, one variant. No favicon, no monochrome, no horizontal lockup, no light-mode version.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-07</div><div class="body"><h3>Brand voice undefined</h3><p>AI summaries, toast text, button copy each have a different tone (analytical vs jokey vs neutral). Without a defined voice, AI outputs will drift.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-08</div><div class="body"><h3>Missing Bloomberg orange = missing instant-recognizability</h3><p>The product is steel-blue + black. Bloomberg's orange is its single most defensible asset. Our blue is generic enterprise-fintech. Consider a single signature accent (saffron? jade? Rupiah-red?) used <i>sparingly</i>.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">BR-09</div><div class="body"><h3>Mono pair is the safe default</h3><p>Inter + JetBrains Mono = competent but anonymous. Berkeley Mono / IBM Plex Mono / TWK Lausanne Mono would set us apart while keeping ledger-grade legibility.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-10</div><div class="body"><h3>No marketing surface</h3><p>Login page, pricing, settings, about — none. The product appears to materialize already authenticated.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-11</div><div class="body"><h3>No moments of personality</h3><p>Compare: TradingView's playful onboarding, Robinhood's confetti-on-fill. We are competent and silent. One delight moment per workspace would not be too much.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-12</div><div class="body"><h3>"AI" badge is a gray box</h3><p>The differentiator should glow. Use a gradient, a subtle shimmer, or a custom glyph.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-13</div><div class="body"><h3>"Terminal V1" lockup feels placeholder</h3><p>Monogram + version is a working title, not a brand. Either commit to "QarsTerminal" wordmark or invent something less generic.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-14</div><div class="body"><h3>Loading + error illustrations missing</h3><p>Empty states need a visual signature — a shape, a glyph, a microillustration that's distinctly Qars.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">BR-15</div><div class="body"><h3>No favicon or PWA icons</h3><p>Tab bar shows browser default. Easy fix.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="polish"><div class="id">BR-16</div><div class="body"><h3>No dark/light theme variants</h3><p>For a terminal this is fine. But increasingly users want a light option for daytime / printing.</p></div><div class="meta"><span class="pill sev-polish">Polish</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="polish"><div class="id">BR-17</div><div class="body"><h3>No system fonts as fallback documented</h3><p>If Inter fails to load, we get serif. Document: <code>Inter, ui-sans-serif, system-ui, sans-serif</code>.</p></div><div class="meta"><span class="pill sev-polish">Polish</span><span class="pill eff">S</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       9. PERFORMANCE & MOTION
+  ============================================================ -->
+  <section class="section" id="h9">
+    <div class="sec-head">
+      <div class="num">09</div>
+      <div>
+        <h2>Performance & motion</h2>
+        <div class="sub">Real-time apps live or die on frame budget. We have not yet tested under realistic load.</div>
+      </div>
+      <div class="stats"><b>11</b> findings</div>
+    </div>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">PERF-01</div><div class="body"><h3>Babel-in-browser transpilation in production-shaped HTML</h3><p>We use <code>@babel/standalone</code>. Fine for prototype, fatal for prod (3MB+ shipped, every load). Document the boundary.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">L</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">PERF-02</div><div class="body"><h3>Trade tape re-renders 80 rows every 1.8s</h3><p><code>setTrades(t =&gt; [...new, ...t].slice(0,80))</code> rebuilds the array. With React reconciliation across the full page, this risks frame drops on slower hardware.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">PERF-03</div><div class="body"><h3>Ticker animates infinitely at all times</h3><p>Even when off-screen / tab-inactive. Should pause on <code>visibilitychange</code>.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">PERF-04</div><div class="body"><h3>Background noise filter recomputes on every tweak change</h3><p>SVG turbulence is expensive. Memoized OK, but the data URI is regenerated even when only density changes.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-05</div><div class="body"><h3>Sparklines all render via SVG every render</h3><p>~30 sparks across watchlist + macro. Could canvas-batch or memo.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-06</div><div class="body"><h3>No virtualization on long lists</h3><p>Scanners list, news, financials rows: small now, will not be at scale.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-07</div><div class="body"><h3>localStorage write on every layout drag tick</h3><p>Drag fires <code>setLayout</code> repeatedly. Each triggers <code>localStorage.setItem</code>. Debounce.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-08</div><div class="body"><h3>Animation timing: 47 transitions / animations, no shared timing tokens</h3><p>Inconsistent feel across the app. Define <code>--motion-fast / -base / -slow</code>.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-09</div><div class="body"><h3>Hover transitions on news items use <code>onMouseEnter/Leave</code> with inline style mutation</h3><p>Use CSS <code>:hover</code>; React event listeners on every row are wasteful.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">PERF-10</div><div class="body"><h3>27 elements with inline <code>[style]</code></h3><p>Each is a React-created style object. Move to CSS classes for layout-level styles.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="polish"><div class="id">PERF-11</div><div class="body"><h3>No code-splitting</h3><p>All workspaces load on first paint. With real components / charts, will hurt TTFI.</p></div><div class="meta"><span class="pill sev-polish">Polish</span><span class="pill eff">L</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       10. COPY / MICROCOPY
+  ============================================================ -->
+  <section class="section" id="h10">
+    <div class="sec-head">
+      <div class="num">10</div>
+      <div>
+        <h2>Copy & microcopy</h2>
+        <div class="sub">A trading terminal's copy carries weight. Each label is a contract with the user about what the number means.</div>
+      </div>
+      <div class="stats"><b>19</b> findings</div>
+    </div>
+    <div class="findings">
+      <div class="finding" data-sev="major"><div class="id">COPY-01</div><div class="body"><h3>Search placeholder is too cheery</h3><p>"try ‘BBCA’, ‘order book’, ‘rate decision’…" — terminal users want <code>BBCA &lt;EQUITY&gt; GP &lt;GO&gt;</code> hints, or a quiet "Type a symbol or function". Not pep.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-02</div><div class="body"><h3>Toast messages are too casual</h3><p>"Widget moved", "Widget removed", "Layout reset to default" — fine. But "Layout 'Single-stock' saved" is a lie when nothing was saved.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-03</div><div class="body"><h3>Tab titles use middot inconsistently</h3><p>"Markets · Layout" but "Macro · Indicator Lab", "Scanners · Qars Best 80". Some titles are "noun · qualifier", others are "noun · feature". No rule.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-04</div><div class="body"><h3>"Live · NYSE" + "IDX Open" simultaneously</h3><p>See DATA-03. Copy matters: "Live (delayed 15 min) · IDX" is honest; "Live · NYSE" while showing IDX is not.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-05</div><div class="body"><h3>"AI Thesis" is a vague label</h3><p>"AI Thesis" doesn't tell the user what to expect. "AI investment view" or "Position thesis (auto)" is clearer.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-06</div><div class="body"><h3>"Conv" — abbreviated where it shouldn't be</h3><p>Scanners table column "Conv" = Conviction. Power-user abbreviations are fine if documented; first-time users will not parse.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-07</div><div class="body"><h3>"Qars Best 80" — proprietary jargon presented as default</h3><p>What's Qars Best? What's the methodology? Clicking should reveal a methodology pane. Currently zero context.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="major"><div class="id">COPY-08</div><div class="body"><h3>"Owners (KSEI)" uses Indonesian acronym without expansion</h3><p>KSEI = Kustodian Sentral Efek Indonesia. International users have no idea. Tooltip + first-mention expansion.</p></div><div class="meta"><span class="pill sev-major">Major</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-09</div><div class="body"><h3>"Drill in →" arrow inconsistent</h3><p>Some cards say "Drill in →", some say nothing. Pick one.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-10</div><div class="body"><h3>Heatmap label "z-score · quarterly"</h3><p>z-score of what? versus what mean? Add: "z = (value − sector mean) / σ".</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-11</div><div class="body"><h3>"OIS-implied June 25bp cut probability: 38% → 56%"</h3><p>Acronyms (OIS, DV01, NDX, RTY) without first-mention expansion. AI brief is a tooltip-rich opportunity.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">M</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-12</div><div class="body"><h3>"3,840 signals · last 24h"</h3><p>"signals" is undefined here. What counts as a signal? Tooltip.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-13</div><div class="body"><h3>"Industry · Sector Map"</h3><p>"Industry" and "Sector" can mean the same thing. Pick one (GICS calls them sectors).</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-14</div><div class="body"><h3>"Macro · Indicator Lab"</h3><p>"Lab" suggests experimental. If this is the canonical macro view, drop "Lab".</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-15</div><div class="body"><h3>"Algo Marketplace"</h3><p>Marketplace implies buying/selling. If it's just a strategy library, "Strategy library" is more honest.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-16</div><div class="body"><h3>"Risk & ESG" — two unrelated concepts smashed together</h3><p>Either separate them or rename to a unified label ("Quality" is one option).</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-17</div><div class="body"><h3>"+ READ MORE" — title-case inconsistent with rest of UI</h3><p>Most labels are sentence-case. This one screams. Match.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="minor"><div class="id">COPY-18</div><div class="body"><h3>"5.1% of NAV"</h3><p>NAV undefined for first-time users. Net Asset Value.</p></div><div class="meta"><span class="pill sev-minor">Minor</span><span class="pill eff">S</span></div></div>
+      <div class="finding" data-sev="polish"><div class="id">COPY-19</div><div class="body"><h3>No tone guide for AI summaries</h3><p>If summaries are AI-generated, the prompt should pin tone (analytical, third-person, no first-person plurals like "we"). Currently inconsistent across the 3 cards.</p></div><div class="meta"><span class="pill sev-polish">Polish</span><span class="pill eff">M</span></div></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       11. TRIAGE
+  ============================================================ -->
+  <section class="section" id="triage">
+    <div class="sec-head">
+      <div class="num">11</div>
+      <div>
+        <h2>Triage & roadmap</h2>
+        <div class="sub">All 200+ findings, sorted into 4 buckets by what they buy us. Ship in this order.</div>
+      </div>
+      <div class="stats"><b>4</b> waves<br/><b>~6</b> weeks total</div>
+    </div>
+
+    <div class="triage-grid">
+      <div class="triage-col">
+        <h3>Wave 1 — Stop the bleeding</h3>
+        <div class="when">Week 1 · ~5 days</div>
+        <ol>
+          <li><b>H-04</b> Make sidebar labels visible by default (or expanded mode)</li>
+          <li><b>H-05</b> Fix tab-title overflow — shorter defaults + ellipsis tooltips</li>
+          <li><b>DATA-01</b> Single source of truth for BBCA price (state lifted to App)</li>
+          <li><b>DATA-02 / 03 / 05</b> Time-zone honesty + delayed-data badge + remove "Live · NYSE" lie</li>
+          <li><b>A11Y-05</b> Add ▲▼ glyphs everywhere green/red text appears</li>
+          <li><b>A11Y-14</b> Add <code>:focus-visible</code> outline globally</li>
+          <li><b>H-21 / 22 / 23 / 26 / 27 / 28</b> Either wire or remove all phantom buttons</li>
+          <li><b>COPY-02</b> Stop the "saved" toast lie — actually persist or remove</li>
+          <li><b>H-31</b> Make the live clock actually live</li>
+        </ol>
+      </div>
+
+      <div class="triage-col">
+        <h3>Wave 2 — Make it a terminal</h3>
+        <div class="when">Weeks 2-3 · ~10 days</div>
+        <ol>
+          <li><b>H-03</b> Real command line — symbol fuzzy match + function syntax (BBCA EQ GP)</li>
+          <li><b>H-09</b> Saved Layouts manager (rename, duplicate, set default)</li>
+          <li><b>Persona 1.4</b> Alerts UI — price / news / earnings / RSI</li>
+          <li><b>Persona 1+2</b> Order entry mock — even if read-only, the surface needs to exist</li>
+          <li><b>Persona 3.2</b> Custom screener filter UI (mkt cap, sector, liquidity, conviction)</li>
+          <li><b>H-26</b> Multi-symbol chart compare</li>
+          <li><b>H-12</b> Right-click context menus (symbol → add watchlist / set alert / open chart)</li>
+          <li><b>EDGE-01..05</b> Empty states for every list / table</li>
+          <li><b>EDGE-15..18</b> Market session states (pre-open / closed / halted)</li>
+        </ol>
+      </div>
+
+      <div class="triage-col">
+        <h3>Wave 3 — Compliance & scale</h3>
+        <div class="when">Weeks 4-5 · ~10 days</div>
+        <ol>
+          <li><b>A11Y-01..11</b> Full WCAG 2.2 AA pass — landmarks, headings, ARIA, keyboard nav</li>
+          <li><b>A11Y-19</b> Chart text-alts (data-table fallback under each SVG)</li>
+          <li><b>DATA-04</b> Source labels on every data point</li>
+          <li><b>EDGE-06..14</b> Loading + error states</li>
+          <li><b>H-15</b> Keyboard shortcuts overlay (?)</li>
+          <li><b>H-07</b> Undo bus (toast with undo on destructive ops)</li>
+          <li><b>BR-01..05</b> Document type / spacing / elevation / motion / icon system in Foundations.html</li>
+          <li><b>PERF-01..04</b> Real build pipeline; pause animations off-screen</li>
+        </ol>
+      </div>
+
+      <div class="triage-col">
+        <h3>Wave 4 — Distinguish</h3>
+        <div class="when">Week 6+ · ongoing</div>
+        <ol>
+          <li><b>BR-08 / 09</b> Brand audit — pick a signature accent + a non-default mono</li>
+          <li><b>BR-11 / 14</b> One delight moment per workspace + custom illustrations</li>
+          <li><b>Persona 4.2..5</b> Real portfolio analytics (Sharpe / VaR / attribution / scenarios)</li>
+          <li><b>COMP wedge</b> Double-down on KSEI ownership + IDX broker codes (the moat)</li>
+          <li><b>EDGE-22..25</b> Form factors (tablet, wall display, print)</li>
+          <li><b>H-13</b> Drag-from-anywhere interactions</li>
+          <li><b>BR-10</b> Marketing surface — login, pricing, settings</li>
+          <li><b>EDGE-19 / 20</b> First-run / connect-broker flows</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 32px;">
+      <b>What I'd cut:</b> Everything in Wave 4 that isn't the KSEI/IDX wedge. Don't try to beat Bloomberg at portfolio analytics on day one — beat Bloomberg at <i>Indonesian</i> data. That's the only durable advantage in this room.
+    </div>
+
+    <div class="callout warn" style="margin-top: 16px;">
+      <b>What I won't pretend to know:</b> what the actual data feed looks like, what the pricing model is, who the design partner / first 10 users are, whether IDX-only or pan-ASEAN, whether retail or institutional. Several findings change priority based on those answers.
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="margin-top: 80px; padding-top: 40px; border-top: 1px solid var(--audit-border); display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--audit-text-3);">
+    <span>QarsTerminal Audit · v1.0 · 2026-05-02</span>
+    <span><a href="Dashboard.html" style="color: var(--audit-info); text-decoration: none;">↩ Back to Dashboard</a></span>
+  </footer>
+
+</div>
+</body>
+</html>

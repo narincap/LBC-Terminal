@@ -1,0 +1,407 @@
+/* ================================================================
+   Daily Brief — editorial refresh
+   ----------------------------------------------------------------
+   Replaces the previous "AI Brief Strip" pattern. Direction notes:
+
+   1. NO "AI" badge, no green dot, no sparkle. The product does not
+      announce itself as AI-generated.
+
+   2. NO colored left-edge accent bar — the strongest "AI-design"
+      tell. Cards are plain bordered surfaces.
+
+   3. NO tricolor 58/20/22 sentiment bar (the textbook AI-generated
+      visual). Replaced with a single sentiment word + a tiny tick
+      mark on a hairline track + a -100..+100 net number.
+
+   4. NO triangular bullet markers (▸ • ›). Plain em-dashes.
+
+   5. NO "+ READ MORE" CTA in caps mono. The hero card already
+      shows full body text; secondary cards trust the bullets.
+
+   6. ASYMMETRIC GRID. 1 hero (2fr) + 2 supporting stacked (1fr).
+      Symmetric 3-ups read as templated.
+
+   7. Editorial section header — "Today's Brief / [date]" with a
+      single hairline rule running through it.
+
+   8. Source attribution is honest: "Compiled from 47 sources" —
+      not "3,840 signals · last 24h" data slop.
+   ================================================================ */
+
+/* ============ SECTION HEADER ============ */
+
+.db-strip {
+  padding: 21px 24px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.db-strip__rule {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+}
+.db-strip__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.db-strip__line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+  align-self: center;
+}
+.db-strip__date {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ============ ASYMMETRIC GRID ============ */
+
+.db-strip__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 13px;
+}
+.db-strip__supp {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .db-strip__grid {
+    grid-template-columns: 1fr;
+  }
+  .db-strip__supp {
+    flex-direction: row;
+  }
+  .db-strip__supp > * { flex: 1; }
+}
+
+@media (max-width: 720px) {
+  .db-strip__supp { flex-direction: column; }
+}
+
+/* ============ CARD ============ */
+
+.db-card {
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-3);
+  padding: 21px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  transition: border-color var(--t-fast) var(--ease);
+  min-width: 0;
+}
+.db-card:hover { border-color: var(--border-strong); }
+
+.db-card--hero {
+  background: var(--bg-1);
+  padding: 24px 32px 21px;
+  gap: 16px;
+}
+
+/* ============ HEAD ============ */
+
+.db-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.db-card__region {
+  font-family: var(--font-display);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--text-primary);
+  font-feature-settings: "ss01";
+}
+
+.db-card__dateline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+  font-feature-settings: "tnum";
+}
+
+/* ============ HEADLINE ============ */
+
+.db-card__headline {
+  font-family: var(--font-display);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  line-height: 1.30;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  margin: 0;
+}
+.db-card--hero .db-card__headline {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+
+/* ============ LEDE (hero only) ============ */
+
+.db-card__lede {
+  font-size: var(--fs-13);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* ============ POINTS — em-dash, not triangle ============ */
+
+.db-card__points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.db-card__points li {
+  font-size: var(--fs-12);
+  line-height: 1.50;
+  color: var(--text-secondary);
+  padding-left: 18px;
+  position: relative;
+  text-wrap: pretty;
+}
+.db-card__points li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.db-card--hero .db-card__points li {
+  font-size: var(--fs-13);
+}
+
+/* ============ FOOTER ============ */
+
+.db-card__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--divider);
+}
+
+/* Sentiment row: word + hairline track with tick + net number */
+.db-card__sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.db-card__sent-word {
+  font-family: var(--font-display);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.db-card__sent-word--pos { color: var(--text-primary); }
+.db-card__sent-word--neg { color: var(--text-primary); }
+.db-card__sent-word--flat { color: var(--text-secondary); }
+
+.db-card__sent-track {
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+  position: relative;
+  margin: 0 4px;
+}
+.db-card__sent-track::before,
+.db-card__sent-track::after {
+  /* Endpoint stops on the track. Editorial detail. */
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 5px;
+  background: var(--text-tertiary);
+  opacity: 0.5;
+}
+.db-card__sent-track::before { left: 0; }
+.db-card__sent-track::after  { right: 0; }
+
+/* The center mark — the "neutral" line — is brand-colored. */
+.db-card__sent-track > .db-card__sent-zero {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  width: 1px;
+  height: 5px;
+  background: var(--brand-dim);
+}
+
+.db-card__sent-tick {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 9px;
+  background: var(--text-primary);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 0.5px var(--bg-0);
+}
+
+.db-card__sent-net {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  flex-shrink: 0;
+  min-width: 32px;
+  text-align: right;
+}
+
+/* Source attribution */
+.db-card__source {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+}
+
+/* ================================================================
+   LEGACY .ai-card * — kept for any older view that still mounts
+   the old DOM. Map to the new visual system; if anything still
+   uses these class names we no longer leak the AI-design tells.
+   ================================================================ */
+
+.ai-strip {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 13px;
+  padding: 13px 13px 0;
+}
+
+.ai-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-3);
+  padding: 21px 24px 16px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ai-card-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--divider);
+}
+.ai-card-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--text-primary);
+}
+.ai-card-tag .badge,
+.ai-card-tag .ai-dot { display: none; }    /* kill the AI badge + dot */
+
+.ai-card-time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--text-tertiary);
+}
+.ai-card-headline {
+  font-family: var(--font-display);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+  line-height: 1.30;
+  letter-spacing: -0.012em;
+  margin: 0;
+}
+.ai-card-bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-card-bullets li {
+  font-size: var(--fs-12);
+  line-height: 1.50;
+  color: var(--text-secondary);
+  padding-left: 18px;
+  position: relative;
+}
+.ai-card-bullets li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--text-tertiary);
+}
+
+/* The tricolor bar is the textbook AI-generated visual. Kill it. */
+.ai-card-sent { display: none; }
+
+.ai-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--divider);
+}
+.ai-card-n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  color: var(--text-tertiary);
+}
+.ai-card-link {
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: 1px solid var(--text-tertiary);
+  padding-bottom: 1px;
+}
+.ai-card-link:hover {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
