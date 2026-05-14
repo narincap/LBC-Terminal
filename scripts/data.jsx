@@ -56,6 +56,18 @@ const DATA = {
       { sym: 'BTC', name: 'Bitcoin', last: 84215, chg: 1240, chgp: 1.49, vol: 24850000, spark: mkSpark(20, true) },
       { sym: 'ETH', name: 'Ethereum', last: 3285, chg: -48, chgp: -1.44, vol: 12420000, spark: mkSpark(20, false) },
       { sym: 'SOL', name: 'Solana', last: 168.42, chg: 4.2, chgp: 2.56, vol: 4820000, spark: mkSpark(20, true) },
+      { sym: 'BNB', name: 'BNB', last: 612.40, chg: 8.20, chgp: 1.36, vol: 1820000, spark: mkSpark(20, true) },
+      { sym: 'XRP', name: 'XRP', last: 0.582, chg: -0.011, chgp: -1.85, vol: 8420000, spark: mkSpark(20, false) },
+    ],
+    Commodities: [
+      { sym: 'WTI',   name: 'WTI Crude Oil',         last: 82.40,   chg: -0.90,  chgp: -1.08, vol: 415200, spark: mkSpark(20, false) },
+      { sym: 'BRENT', name: 'Brent Crude',           last: 86.15,   chg: -0.72,  chgp: -0.83, vol: 382150, spark: mkSpark(20, false) },
+      { sym: 'GOLD',  name: 'Gold (XAU/USD)',        last: 2385.20, chg: 15.10,  chgp: 0.64,  vol: 184250, spark: mkSpark(20, true) },
+      { sym: 'SILVR', name: 'Silver (XAG/USD)',      last: 28.42,   chg: 0.31,   chgp: 1.10,  vol: 92400,  spark: mkSpark(20, true) },
+      { sym: 'COAL',  name: 'Newcastle Thermal Coal',last: 142.80,  chg: -1.40,  chgp: -0.97, vol: 18250,  spark: mkSpark(20, false) },
+      { sym: 'CPO',   name: 'Crude Palm Oil',        last: 4180,    chg: 35,     chgp: 0.84,  vol: 21500,  spark: mkSpark(20, true) },
+      { sym: 'NICKEL',name: 'Nickel LME',            last: 18420,   chg: 215,    chgp: 1.18,  vol: 8420,   spark: mkSpark(20, true) },
+      { sym: 'COPPER',name: 'Copper LME',            last: 9842,    chg: -48,    chgp: -0.49, vol: 12420,  spark: mkSpark(20, false) },
     ],
   },
 

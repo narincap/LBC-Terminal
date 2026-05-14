@@ -35,14 +35,14 @@
      previous -4° toward blue (cool). The change is barely visible
      in isolation but radically changes how brand metallic reads.
      ============================================================ */
-  --bg-0:      #06080C;     /* App canvas — cool near-black */
-  --bg-1:      #0B0F16;     /* Panel base */
-  --bg-2:      #11161F;     /* Hover surface */
-  --bg-3:      #1A2030;     /* Raised: table headers, popovers */
-  --bg-4:      #232B3D;     /* Overlays, drawer */
-  --bg-5:      #2D3650;     /* Modals */
+  --bg-0:      #020203;     /* App canvas — near-pure black */
+  --bg-1:      #0A0A0B;     /* Panel base */
+  --bg-2:      #111114;     /* Hover surface */
+  --bg-3:      #17171B;     /* Raised: table headers, popovers */
+  --bg-4:      #1E1E22;     /* Overlays, drawer */
+  --bg-5:      #27272D;     /* Modals */
 
-  --ink-deep:  #04060A;     /* Deepest — header bars, ticker spine. */
+  --ink-deep:  #000000;     /* Deepest — header bars, ticker spine. */
 
   /* Legacy aliases — keep workspace CSS that still references them. */
   --brand-navy:    var(--bg-0);
@@ -61,25 +61,25 @@
      color across the entire product. This is the move that
      differentiates the design from every AI-generated dashboard.
      ============================================================ */
-  --paper:         #5BA3FF;     /* Signal blue (kept name `paper` as alias) */
-  --paper-strong:  #80BAFF;
-  --paper-press:   #3D8AFF;
-  --paper-soft:    rgba(91, 163, 255, 0.10);
-  --paper-softer:  rgba(91, 163, 255, 0.05);
-  --paper-edge:    rgba(91, 163, 255, 0.40);
-  --paper-glow:    rgba(91, 163, 255, 0.22);
+  --paper:         #E8E4D9;     /* Paper-white — primary interaction color */
+  --paper-strong:  #F5F2EA;
+  --paper-press:   #CFC9BA;
+  --paper-soft:    rgba(232, 228, 217, 0.08);
+  --paper-softer:  rgba(232, 228, 217, 0.04);
+  --paper-edge:    rgba(232, 228, 217, 0.32);
+  --paper-glow:    rgba(232, 228, 217, 0.18);
 
   /* ============================================================
-     BRAND — warm metallic (signature identity)
-     Used for: logo, brand mark, the keyline, the tape strip.
-     Reserved for identity beats, not interaction.
+     BRAND — steel blue (signature identity, #97AAC5)
+     Used for: logo, brand mark, keyline, tape strip, active tab.
+     Reserved for identity + decisive accents.
      ============================================================ */
-  --brand:       #C8A55B;     /* Warm metallic */
-  --brand-strong:#E0BD78;     /* Hover */
-  --brand-dim:   #8C7339;     /* Architecture-level rules */
-  --brand-soft:  rgba(200, 165, 91, 0.10);
-  --brand-edge:  rgba(200, 165, 91, 0.32);
-  --brand-glow:  rgba(200, 165, 91, 0.18);
+  --brand:       #97AAC5;     /* Steel blue */
+  --brand-strong:#B5C3D6;     /* Hover */
+  --brand-dim:   #5C6B82;     /* Architecture-level rules */
+  --brand-soft:  rgba(151, 170, 197, 0.10);
+  --brand-edge:  rgba(151, 170, 197, 0.32);
+  --brand-glow:  rgba(151, 170, 197, 0.18);
 
   /* ============================================================
      SIGNAL — kept as a token, but ALIASED TO PAPER.
@@ -130,21 +130,22 @@
   --text-on-sky:     var(--ink-deep);
 
   /* ============================================================
-     SEMANTIC — graphite at rest, saturated on demand
-     The single biggest differentiator from generic fintech UI.
-     A confident product doesn't paint every number red/green.
+     SEMANTIC — always-on red/green
+     User explicitly wants red/green for prices and chart series.
+     Graphite-at-rest doctrine REMOVED. The terminal is a trading
+     surface; positive/negative reads instantly without hover.
      ============================================================ */
-  --pos:        #D4DCEA;        /* Graphite at rest (kept human-design move) */
-  --pos-bg:     rgba(212, 220, 234, 0.06);
-  --pos-border: rgba(212, 220, 234, 0.20);
-  --pos-dim:    #586275;
-  --pos-bloom:  #19C37D;        /* Saturated — only on hover/selection */
+  --pos:        #19C37D;        /* Always-on green */
+  --pos-bg:     rgba(25, 195, 125, 0.08);
+  --pos-border: rgba(25, 195, 125, 0.28);
+  --pos-dim:    #0E8C5A;
+  --pos-bloom:  #2EE39A;        /* Hover lift */
 
-  --neg:        #D4DCEA;        /* Graphite at rest */
-  --neg-bg:     rgba(212, 220, 234, 0.06);
-  --neg-border: rgba(212, 220, 234, 0.20);
-  --neg-dim:    #586275;
-  --neg-bloom:  #FF5C70;
+  --neg:        #FF5C70;        /* Always-on red */
+  --neg-bg:     rgba(255, 92, 112, 0.08);
+  --neg-border: rgba(255, 92, 112, 0.28);
+  --neg-dim:    #B73A4A;
+  --neg-bloom:  #FF7C8C;
 
   --warn:       #FFC65C;
   --warn-bg:    rgba(255, 198, 92, 0.10);
@@ -162,9 +163,10 @@
      System fallbacks: SF, Helvetica, then arial. Inter dropped
      from the primary stack — it's the AI-design default font.
      ============================================================ */
-  --font-sans:    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono:    'IBM Plex Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-sans:    'Geist', 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Geist', 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-editorial: 'Newsreader', 'Cormorant', 'EB Garamond', 'Georgia', 'Times New Roman', serif;
+  --font-mono:    'Geist Mono', 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   /* Sizes — explicit pixel values, nothing under 11. */
   --fs-11: 11px;
@@ -231,7 +233,7 @@
   --keyline-h:      1px;
   --tape-h:         3px;
   --nav-w:          88px;
-  --ticker-h:       34px;
+  --ticker-h:       54px;          /* grew from 34px to fit market cards */
   --panel-header-h: 32px;
   --logo-url: url('../assets/bridge-logo.png');
 
@@ -242,6 +244,49 @@
   --t-med:  160ms;
   --t-slow: 280ms;
   --ease:   cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ============================================================
+     GRID BACKDROP — body-level structured void
+     The fill behind every workspace. Subtle hairlines on a
+     pure-black canvas. Panels sit on top with opaque bgs, so the
+     grid only shows in negative space — the "structured void"
+     feel the user described.
+     ============================================================ */
+  --grid-cell:  24px;
+  --grid-line:  rgba(255, 255, 255, 0.035);
+  --grid-line-strong: rgba(255, 255, 255, 0.06);
+
+  /* ============================================================
+     ASCII FILLER — decorative only (NEVER inside data text)
+     Used for: section dividers, loader animations, empty-state
+     ornaments, header corners. One ASCII glyph per surface max.
+     ============================================================ */
+  --ascii-rule-h:   '──────────────────────';
+  --ascii-rule-v:   '│';
+  --ascii-corner-tl:'┌';
+  --ascii-corner-tr:'┐';
+  --ascii-corner-bl:'└';
+  --ascii-corner-br:'┘';
+  --ascii-block:    '█';
+  --ascii-shade-1:  '░';
+  --ascii-shade-2:  '▒';
+  --ascii-shade-3:  '▓';
+  --ascii-bullet:   '▍';
+  --ascii-arrow:    '›';
+}
+
+/* ============================================================
+   GRID BACKDROP — applied at body level
+   Two intersecting linear gradients form the rectangle grid.
+   Cell ~24px, line ~0.035 alpha. Reads as "structured void"
+   without competing with content.
+   ============================================================ */
+body {
+  background-color: var(--bg-0);
+  background-image:
+    linear-gradient(to right,  var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
 }
 
 /* ============================================================
@@ -313,9 +358,8 @@ button { font-family: inherit; }
 }
 
 /* ============================================================
-   UTILITIES — semantic color
-   .pos / .neg are GRAPHITE by default (the human-design move).
-   Add .pos--bloom / .neg--bloom to opt into saturated color.
+   UTILITIES — semantic color (always-on red/green)
+   Trading surface — positive/negative reads instantly.
    ============================================================ */
 .pos  { color: var(--pos); }
 .neg  { color: var(--neg); }
@@ -323,8 +367,7 @@ button { font-family: inherit; }
 .pos--bloom { color: var(--pos-bloom); }
 .neg--bloom { color: var(--neg-bloom); }
 
-/* When a row/card is hovered or selected, semantic numerics
-   bloom into saturated color. Subtle interactive reveal. */
+/* Hover lift — subtle brightness bump, semantic color stays */
 .bloom-on-hover:hover .pos,
 tr:hover .pos,
 .is-selected .pos { color: var(--pos-bloom); }

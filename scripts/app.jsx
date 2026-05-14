@@ -5,28 +5,35 @@
 const { useState, useEffect, useRef, useCallback, useMemo } = React;
 
 // --- Widget type registry ---
+// minW / minH = MINIMUM grid units a widget needs to be readable.
+// Resize is clamped to these. Hierarchy is content-aware, not arbitrary.
 const WIDGET_TYPES = {
-  'watchlist':   { name: 'Watchlist',           desc: 'Sortable list of symbols with live price, change, volume, and sparkline.', cat: 'Markets' },
-  'trade-tape':  { name: 'Trade Tape',          desc: 'Streaming time-and-sales feed with buyer/seller counterparty codes.',     cat: 'Markets' },
-  'order-book':  { name: 'Order Book',          desc: 'Level-2 bid/ask depth with volume shading and running totals.',            cat: 'Markets' },
-  'chart':       { name: 'Candlestick Chart',   desc: 'OHLC chart with timeframe controls, indicators, and live price label.',    cat: 'Charts' },
-  'financials':  { name: 'Financial Statement', desc: 'Income, balance, and cash flow statements with quarterly comparison.',     cat: 'Research' },
-  'heatmap':     { name: 'Comparison Heatmap',  desc: 'Metric-by-company heatmap for peer group analysis and screening.',         cat: 'Research' },
-  'metrics':     { name: 'Metrics Summary',     desc: 'Key index and macro tiles with deltas and inline sparklines.',             cat: 'Overview' },
-  'news':        { name: 'News & Insights',     desc: 'Filtered news feed with ticker tags, alerts, and internal insights.',      cat: 'Overview' },
+  'watchlist':   { name: 'Watchlist',           desc: 'Sortable list of symbols with live price, change, volume, and sparkline.', cat: 'Markets',  minW: 4, minH: 12, defW: 4, defH: 18 },
+  'trade-tape':  { name: 'Trade Tape',          desc: 'Streaming time-and-sales feed with buyer/seller counterparty codes.',     cat: 'Markets',  minW: 3, minH: 10, defW: 3, defH: 14 },
+  'order-book':  { name: 'Order Book',          desc: 'Level-2 bid/ask depth with volume shading and running totals.',            cat: 'Markets',  minW: 4, minH: 14, defW: 4, defH: 18 },
+  'chart':       { name: 'Candlestick Chart',   desc: 'OHLC chart with timeframe controls, indicators, and live price label.',    cat: 'Charts',   minW: 5, minH: 14, defW: 8, defH: 18 },
+  'financials':  { name: 'Financial Statement', desc: 'Income, balance, and cash flow statements with quarterly comparison.',     cat: 'Research', minW: 4, minH: 12, defW: 6, defH: 14 },
+  'heatmap':     { name: 'Comparison Heatmap',  desc: 'Metric-by-company heatmap for peer group analysis and screening.',         cat: 'Research', minW: 6, minH: 8,  defW: 12, defH: 8 },
+  'metrics':     { name: 'Market Overview',     desc: 'Key index and macro tiles with deltas and inline sparklines.',             cat: 'Overview', minW: 3, minH: 10, defW: 4, defH: 18 },
+  'brief':       { name: "Today's Brief",       desc: 'Editorial morning briefing with lead, supporting cards, and related news.', cat: 'Overview', minW: 8, minH: 14, defW: 12, defH: 18 },
+  'news':        { name: 'News & Insights',     desc: 'Latest line-by-line news feed with ticker tags and alerts.',                cat: 'Overview', minW: 3, minH: 10, defW: 4, defH: 14 },
 };
 
 // --- Default layout ---
 // Grid is 12 cols wide; rows are 40px tall. {x,y,w,h} are col/row units.
+// Content-aware: spans match each widget's actual reading needs.
+//   Row 1: Today's Brief = primary editorial block (lead + 2 supps + 3 mini news)
+//   Row 2: Chart hero (8 cols) + Watchlist (4 cols) — chart NEEDS the width
+//   Row 3: Order Book + Trade Tape + News feed — supporting info trio
 const DEFAULT_LAYOUT = [
-  { id: 'w1', type: 'metrics',    x: 0,  y: 0,  w: 4, h: 14, title: 'Market Overview' },
-  { id: 'w2', type: 'watchlist',  x: 4,  y: 0,  w: 4, h: 14, title: 'Watchlist' },
-  { id: 'w3', type: 'order-book', x: 8,  y: 0,  w: 2, h: 14, title: null, symbol: 'BBCA' },
-  { id: 'w4', type: 'chart',      x: 10, y: 0,  w: 2, h: 14, title: null, symbol: 'BBCA' },
-  { id: 'w5', type: 'news',       x: 0,  y: 14, w: 4, h: 10, title: 'News & Insights' },
-  { id: 'w8', type: 'financials', x: 4,  y: 14, w: 6, h: 10, title: null, symbol: 'BBCA' },
-  { id: 'w6', type: 'trade-tape', x: 10, y: 14, w: 2, h: 10, title: null, symbol: 'BBCA' },
-  { id: 'w7', type: 'heatmap',    x: 0,  y: 24, w: 12, h: 8, title: 'Peer Heatmap' },
+  { id: 'w5', type: 'brief',      x: 0,  y: 0,  w: 12, h: 18, title: "Today's Brief" },
+
+  { id: 'w4', type: 'chart',      x: 0,  y: 18, w: 8,  h: 18, title: null, symbol: 'BBCA' },
+  { id: 'w2', type: 'watchlist',  x: 8,  y: 18, w: 4,  h: 18, title: 'Watchlist' },
+
+  { id: 'w3', type: 'order-book', x: 0,  y: 36, w: 4,  h: 14, title: null, symbol: 'BBCA' },
+  { id: 'w1', type: 'metrics',    x: 4,  y: 36, w: 4,  h: 14, title: 'Market Overview' },
+  { id: 'w8', type: 'news',       x: 8,  y: 36, w: 4,  h: 14, title: 'Latest News' },
 ];
 
 // ================================================================
@@ -367,6 +374,7 @@ const App = ({ qars }) => {
     } catch {}
     return [
       { id: 't1', title: 'Markets · Layout',           kind: 'markets' },
+      { id: 't8', title: 'Equities · IDX',             kind: 'equity-landing' },
       { id: 't2', title: 'BBCA · Bank Central Asia',   kind: 'stock', symbol: 'BBCA' },
       { id: 't3', title: 'Scanners · Qars Best 80',    kind: 'scanners' },
       { id: 't4', title: 'Macro · Indicator Lab',      kind: 'macro' },
@@ -375,7 +383,23 @@ const App = ({ qars }) => {
       { id: 't7', title: 'Global · Map & Calendar',    kind: 'global' },
     ];
   });
-  const [activeTab, setActiveTab] = useState('t1');
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const w = new URLSearchParams(window.location.search).get('w');
+      if (w) {
+        const initialTabs = [
+          { id: 't1', kind: 'markets' }, { id: 't2', kind: 'stock' },
+          { id: 't3', kind: 'scanners' }, { id: 't4', kind: 'macro' },
+          { id: 't5', kind: 'industry' }, { id: 't6', kind: 'portfolio' },
+          { id: 't7', kind: 'global' }, { id: 't8', kind: 'equity-landing' },
+        ];
+        const m = initialTabs.find(t => t.kind === w) ||
+                  (w === 'equity' ? { id: 't8' } : null);
+        if (m) return m.id;
+      }
+    } catch {}
+    return 't1';
+  });
   const activeTabObj = tabs.find(x => x.id === activeTab) || tabs[0];
   useEffect(() => { try { localStorage.setItem('lbt-tabs-v3', JSON.stringify(tabs)); } catch {} }, [tabs]);
   const gridRef = useRef(null);
@@ -499,12 +523,15 @@ const App = ({ qars }) => {
     e.preventDefault(); e.stopPropagation();
     const w = layout.find(x => x.id === id);
     if (!w) return;
+    const tspec = WIDGET_TYPES[w.type] || {};
+    const minW = tspec.minW || 3;
+    const minH = tspec.minH || 8;
     resizeState.current = { id, startX: e.clientX, startY: e.clientY, origW: w.w, origH: w.h };
     const onMove = (ev) => {
       const dx = ev.clientX - resizeState.current.startX;
       const dy = ev.clientY - resizeState.current.startY;
-      const newW = Math.max(2, Math.min(12 - w.x, resizeState.current.origW + Math.round(dx / (gridMetrics.colW + gridMetrics.gap))));
-      const newH = Math.max(4, resizeState.current.origH + Math.round(dy / (gridMetrics.rowH + gridMetrics.gap)));
+      const newW = Math.max(minW, Math.min(12 - w.x, resizeState.current.origW + Math.round(dx / (gridMetrics.colW + gridMetrics.gap))));
+      const newH = Math.max(minH, resizeState.current.origH + Math.round(dy / (gridMetrics.rowH + gridMetrics.gap)));
       setResize({ id, w: newW, h: newH });
     };
     const onUp = () => {
@@ -529,9 +556,16 @@ const App = ({ qars }) => {
       setLayout(l => l.map(w => w.id === libTarget.widgetId ? { ...w, type, title: WIDGET_TYPES[type]?.name } : w));
       showToast(`Changed to ${WIDGET_TYPES[type]?.name}`);
     } else {
-      // Add new widget: find first open row
+      // Add new widget: find first open row, use type's default size.
       const maxY = Math.max(0, ...layout.map(w => w.y + w.h));
-      const newW = { id: `w${Date.now()}`, type, x: 0, y: maxY, w: 4, h: 8, title: WIDGET_TYPES[type]?.name };
+      const tspec = WIDGET_TYPES[type] || {};
+      const newW = {
+        id: `w${Date.now()}`,
+        type, x: 0, y: maxY,
+        w: tspec.defW || tspec.minW || 4,
+        h: tspec.defH || tspec.minH || 8,
+        title: tspec.name,
+      };
       setLayout(l => [...l, newW]);
       showToast(`Added ${WIDGET_TYPES[type]?.name}`);
     }
@@ -610,8 +644,9 @@ const App = ({ qars }) => {
       <div className="nav">
         <div className="nav-group-lbl">Workspaces</div>
         {[
-          { kind: 'markets',   title: 'Markets · Layout',           icon: I.layout,    lbl: 'Markets' },
-          { kind: 'stock',     title: 'BBCA · Bank Central Asia',   icon: I.portfolio, lbl: 'Stock', extra: { symbol: 'BBCA' } },
+          { kind: 'markets',         title: 'Markets · Layout',     icon: I.layout,    lbl: 'Markets' },
+          { kind: 'equity-landing',  title: 'Equities · IDX',       icon: I.portfolio, lbl: 'Equities' },
+          { kind: 'stock',           title: 'BBCA · Bank Central Asia', icon: I.watchlist, lbl: 'Stock', extra: { symbol: 'BBCA' } },
           { kind: 'scanners',  title: 'Scanners · Qars Best 80',    icon: I.search,    lbl: 'Scanners' },
           { kind: 'macro',     title: 'Macro · Indicator Lab',      icon: I.research,  lbl: 'Macro Lab' },
           { kind: 'industry',  title: 'Industry · Sector Map',      icon: I.grid,      lbl: 'Industry' },
@@ -636,7 +671,15 @@ const App = ({ qars }) => {
 
       {/* ===== WORKSPACE ===== */}
       <div className="workspace">
-        {activeTabObj?.kind === 'stock' ? (
+        {activeTabObj?.kind === 'equity-landing' ? (
+          <window.EquityDashboard
+            openStockTab={(sym, name) => {
+              const id = `t${Date.now()}`;
+              setTabs([...tabs, { id, kind: 'stock', symbol: sym, title: `${sym} · ${name}` }]);
+              setActiveTab(id);
+            }}
+          />
+        ) : activeTabObj?.kind === 'stock' ? (
           <StockWorkspace
             symbol={activeTabObj.symbol || selectedSymbol}
             selectedSymbol={selectedSymbol}
@@ -674,7 +717,6 @@ const App = ({ qars }) => {
           <GlobalWorkspace />
         ) : (
           <React.Fragment>
-            {activeTabObj?.kind === 'markets' && <AIBriefStrip />}
           <div className="ws-grid" ref={gridRef}>
             {displayLayout.map(w => (
               <Widget
@@ -698,38 +740,61 @@ const App = ({ qars }) => {
         )}
       </div>
 
-      {/* ===== MARKET PULSE (top) ===== */}
-      <div className="ticker">
-        <div className="ticker-label">Market Pulse</div>
-        <div className="ticker-flow">
-          <div className="ticker-track">
-            {[...Array(2)].map((_, dupIdx) => (
-              <React.Fragment key={dupIdx}>
-                {[
-                  ['IHSG', '7,283.51', 1.21], ['LQ45', '978.42', 0.84], ['JII', '542.18', -0.32],
-                  ['BBCA', '10,075', 0.25], ['BBRI', '5,425', -0.91], ['BMRI', '6,175', 1.23],
-                  ['BBNI', '5,850', -0.43], ['ASII', '5,150', -3.29], ['TLKM', '3,720', 1.09],
-                  ['ITMG', '25,650', 1.79], ['ADRO', '2,480', 0.81], ['GOTO', '82', 1.23],
-                  ['USD/IDR', '15,820', -0.18], ['SGD/IDR', '11,740', 0.12], ['JPY/IDR', '101.4', -0.42],
-                  ['WTI', '$82.40', -1.08], ['GOLD', '$2,385', 0.64], ['BTC', '$84,215', 1.49],
-                  ['ETH', '$3,285', -1.44], ['SPX', '5,428', 0.42], ['NDX', '18,740', 0.68],
-                ].map(([s, p, c], i) => (
-                  <span key={`${dupIdx}-${i}`} className="ticker-item">
-                    <span className="sym">{s}</span>
-                    <span className="px">{p}</span>
-                    <span className={c >= 0 ? 'pos' : 'neg'}>{c >= 0 ? '▲' : '▼'} {Math.abs(c).toFixed(2)}%</span>
-                  </span>
-                ))}
-              </React.Fragment>
+      {/* ===== MARKET STRIP — compact cards, auto-scroll ===== */}
+      <div className="mstrip">
+        <div className="mstrip-flow">
+          <div className="mstrip-track">
+            {[...Array(2)].flatMap((_, dupIdx) => (
+              [
+                { s: 'IHSG',    v: '7,283.51',  c: 1.21  },
+                { s: 'LQ45',    v: '978.42',    c: 0.84  },
+                { s: 'JII',     v: '542.18',    c: -0.32 },
+                { s: 'USD/IDR', v: '15,820',    c: -0.18 },
+                { s: 'BBCA',    v: '10,075',    c: 0.25  },
+                { s: 'BBRI',    v: '5,425',     c: -0.91 },
+                { s: 'BMRI',    v: '6,175',     c: 1.23  },
+                { s: 'TLKM',    v: '3,720',     c: 1.09  },
+                { s: 'ASII',    v: '5,150',     c: -3.29 },
+                { s: 'GOTO',    v: '82',        c: 1.23  },
+                { s: 'WTI',     v: '$82.40',    c: -1.08 },
+                { s: 'GOLD',    v: '$2,385',    c: 0.64  },
+                { s: 'BTC',     v: '$84,215',   c: 1.49  },
+                { s: 'SPX',     v: '5,428',     c: 0.42  },
+                { s: 'NDX',     v: '18,740',    c: 0.68  },
+              ].map((m, i) => {
+                const seed = m.s.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
+                const spark = Array.from({ length: 14 }, (_, j) => {
+                  const t = (seed + j * 9) % 31;
+                  return 50 + (t - 15) + (m.c >= 0 ? j * 0.6 : -j * 0.6);
+                });
+                const dir = m.c >= 0 ? 'pos' : 'neg';
+                return (
+                  <div key={`${dupIdx}-${i}`} className={`mcard ${dir}`}>
+                    <div className="mcard-row1">
+                      <span className="mcard-sym">{m.s}</span>
+                      <span className={`mcard-pct ${dir}`}>{m.c >= 0 ? '+' : ''}{m.c.toFixed(2)}%</span>
+                    </div>
+                    <div className="mcard-row2">
+                      <span className="mcard-val">{m.v}</span>
+                      <Spark data={spark} color={m.c >= 0 ? 'var(--pos)' : 'var(--neg)'} h={16} w={42} fill={true} />
+                    </div>
+                  </div>
+                );
+              })
             ))}
           </div>
         </div>
-        <div className="ticker-status">
+        <button type="button" className="mstrip-more" title="Open market overview">
+          See more
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+        <div className="mstrip-status">
           <span className={`pill session-${qars?.session?.state || 'open'}`}>
             <span className="dot"></span> IDX · {qars?.session?.label || 'Open'}
           </span>
-          <span style={{ fontFamily: 'var(--font-mono)' }}>{qars?.liveTime || '--:--:--'} {qars?.tz || 'UTC'}</span>
-          <span className="pill" style={{ color: 'var(--text-tertiary)' }}>{qars?.session?.asOf || ''}</span>
+          <span className="mstrip-time">{qars?.liveTime || '--:--:--'} {qars?.tz || 'UTC'}</span>
         </div>
       </div>
 

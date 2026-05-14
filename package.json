@@ -1,0 +1,13 @@
+{
+  "name": "terminal-lbc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legacy Bridge Terminal — Bloomberg-meets-Fey research dashboard for IDX + US markets.",
+  "scripts": {
+    "serve": "python3 -m http.server 8765",
+    "proxy": "node scripts/aisstream-proxy.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -41,31 +41,38 @@ const fmt = {
 // --------- WATCHLIST ---------
 const Watchlist = ({ data, onSelect, selected }) => {
   const [tab, setTab] = useState('Banks');
+  const TABS = ['Banks', 'Tech', 'Energy', 'Crypto', 'Commodities'];
   const rows = data.watchlist[tab] || [];
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', gap: 0, padding: '6px 10px 0', borderBottom: '1px solid var(--divider)' }}>
-        {['Banks', 'Tech', 'Energy', 'Crypto'].map(t => (
-          <div key={t} onClick={() => setTab(t)}
-            style={{
-              padding: '4px 10px', fontSize: 11, cursor: 'pointer',
-              color: tab === t ? 'var(--text-primary)' : 'var(--text-tertiary)',
-              borderBottom: tab === t ? '2px solid var(--brand-steel)' : '2px solid transparent',
-              marginBottom: -1,
-            }}
-          >{t}</div>
+    <div className="wl-wrap">
+      <div className="wl-tabs">
+        {TABS.map(t => (
+          <button
+            key={t}
+            type="button"
+            className={`wl-tab ${tab === t ? 'is-on' : ''}`}
+            onClick={() => setTab(t)}
+          >{t}</button>
         ))}
       </div>
-      <div style={{ flex: 1, overflow: 'auto' }}>
-        <table className="data-tbl">
+      <div className="wl-body">
+        <table className="data-tbl wl-tbl">
+          <colgroup>
+            <col className="wl-c-sym" />
+            <col className="wl-c-last" />
+            <col className="wl-c-chg" />
+            <col className="wl-c-chgp" />
+            <col className="wl-c-vol" />
+            <col className="wl-c-spk" />
+          </colgroup>
           <thead>
             <tr>
-              <th style={{ textAlign: 'left' }}>Symbol</th>
-              <th>Last</th>
-              <th>Chg</th>
-              <th>Chg %</th>
-              <th>Vol</th>
-              <th style={{ width: 82 }}>Trend</th>
+              <th className="wl-l">Symbol</th>
+              <th className="wl-r">Last</th>
+              <th className="wl-r">Chg</th>
+              <th className="wl-r">Chg %</th>
+              <th className="wl-r">Vol</th>
+              <th className="wl-c">Trend</th>
             </tr>
           </thead>
           <tbody>
@@ -73,16 +80,16 @@ const Watchlist = ({ data, onSelect, selected }) => {
               <tr key={r.sym}
                 className={selected === r.sym ? 'sel' : ''}
                 onClick={() => onSelect && onSelect(r.sym)}>
-                <td className="sym-cell">
+                <td className="wl-l sym-cell">
                   <span className="sym">{r.sym}</span>
                   <span className="sub">{r.name}</span>
                 </td>
-                <td className="num">{fmt.num(r.last, r.last < 100 ? 2 : 0)}</td>
-                <td className={`num`}><span className={`chg-text ${r.chg >= 0 ? 'pos' : 'neg'}`}>{fmt.delta(r.chg)}</span></td>
-                <td className="num"><span className={`chg-text ${r.chgp >= 0 ? 'pos' : 'neg'}`}>{fmt.pct(r.chgp)}</span></td>
-                <td className="num">{fmt.abbr(r.vol)}</td>
-                <td><Spark data={r.spark} color={r.chgp >= 0 ? 'var(--pos)' : 'var(--neg)'} /></td>
-              </tr>
+                <td className="wl-r">{fmt.num(r.last, r.last < 100 ? 2 : 0)}</td>
+                <td className="wl-r"><span className={`chg-text ${r.chg >= 0 ? 'pos' : 'neg'}`}>{fmt.delta(r.chg)}</span></td>
+                <td className="wl-r"><span className={`chg-text ${r.chgp >= 0 ? 'pos' : 'neg'}`}>{fmt.pct(r.chgp)}</span></td>
+                <td className="wl-r">{fmt.abbr(r.vol)}</td>
+                <td className="wl-c wl-spk-cell"><Spark data={r.spark} color={r.chgp >= 0 ? 'var(--pos)' : 'var(--neg)'} h={20} w={56} /></td>
+            </tr>
             ))}
           </tbody>
         </table>
@@ -141,31 +148,99 @@ const TradeTape = ({ data }) => {
 const OrderBook = ({ data }) => {
   const book = data.orderbook;
   const maxVol = Math.max(...book.bids.map(b => b.vol), ...book.asks.map(a => a.vol));
+  // Spread + last-trade
+  const bestBid = book.bids[0]?.px || 10075;
+  const bestAsk = book.asks[0]?.px || 10080;
+  const spread = bestAsk - bestBid;
+  const mid = (bestBid + bestAsk) / 2;
+  const spreadBps = ((spread / mid) * 10000);
+
+  // Cumulative depth for the depth curve
+  const cumBids = book.bids.reduce((acc, b) => {
+    const prev = acc.length ? acc[acc.length - 1].cum : 0;
+    acc.push({ px: b.px, cum: prev + b.vol });
+    return acc;
+  }, []);
+  const cumAsks = book.asks.reduce((acc, a) => {
+    const prev = acc.length ? acc[acc.length - 1].cum : 0;
+    acc.push({ px: a.px, cum: prev + a.vol });
+    return acc;
+  }, []);
+  const allPx = [...cumBids, ...cumAsks].map(x => x.px);
+  const minPx = Math.min(...allPx), maxPx = Math.max(...allPx);
+  const pxRange = maxPx - minPx || 1;
+  const cumMax = Math.max(
+    cumBids[cumBids.length - 1]?.cum || 1,
+    cumAsks[cumAsks.length - 1]?.cum || 1,
+  );
+  const W = 320, H = 70;
+  const xPx = (px) => ((px - minPx) / pxRange) * W;
+  const yCum = (c) => H - (c / cumMax) * (H - 6) - 2;
+  const bidPath = cumBids
+    .slice().reverse() // ascending price for bids
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${xPx(p.px).toFixed(1)},${yCum(p.cum).toFixed(1)}`)
+    .join(' ');
+  const askPath = cumAsks
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${xPx(p.px).toFixed(1)},${yCum(p.cum).toFixed(1)}`)
+    .join(' ');
+
+  // Last trades strip
+  const lastTrades = Array.from({ length: 5 }).map((_, i) => ({
+    t: `14:58:${(20 - i).toString().padStart(2, '0')}`,
+    px: bestBid + (i % 2 === 0 ? 5 : 0),
+    vol: 12 + i * 3,
+    side: i % 2 === 0 ? 'buy' : 'sell',
+  }));
+
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', padding: 0 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0 }}>
-        <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: '1px solid var(--divider)', display: 'grid', gridTemplateColumns: '34px 1fr 1fr', alignItems: 'center' }}>
-          <span>#</span><span style={{ textAlign: 'right' }}>Size (lot)</span><span style={{ textAlign: 'right', color: 'var(--pos)' }}>Bid</span>
+    <div className="ob-wrap">
+      {/* Top: spread + best bid/ask */}
+      <div className="ob-spread">
+        <div className="ob-spread-side ob-spread-side--bid">
+          <span className="ob-spread-l">Best Bid</span>
+          <b className="pos">{fmt.num(bestBid)}</b>
+          <span className="ob-spread-vol">{fmt.num(book.bids[0]?.lot || 0)} lot</span>
         </div>
-        <div style={{ padding: '6px 10px', fontSize: 10, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.08em', borderBottom: '1px solid var(--divider)', display: 'grid', gridTemplateColumns: '1fr 1fr 34px', alignItems: 'center' }}>
-          <span style={{ color: 'var(--neg)' }}>Ask</span><span style={{ textAlign: 'right' }}>Size (lot)</span><span style={{ textAlign: 'right' }}>#</span>
+        <div className="ob-spread-mid">
+          <span>SPREAD</span>
+          <b>{spread.toFixed(0)}</b>
+          <span className="ob-spread-bps">{spreadBps.toFixed(1)} bps</span>
+        </div>
+        <div className="ob-spread-side ob-spread-side--ask">
+          <span className="ob-spread-l">Best Ask</span>
+          <b className="neg">{fmt.num(bestAsk)}</b>
+          <span className="ob-spread-vol">{fmt.num(book.asks[0]?.lot || 0)} lot</span>
         </div>
       </div>
-      <div style={{ flex: 1, overflow: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-        <div>
-          {book.bids.map((b, i) => (
+
+      {/* Depth curve */}
+      <div className="ob-depth">
+        <span className="ob-depth-l">Market depth</span>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+          <path d={`${bidPath} L${xPx(bestBid).toFixed(1)},${H} L${xPx(cumBids[cumBids.length-1].px).toFixed(1)},${H} Z`} fill="rgba(25,195,125,0.18)" stroke="var(--pos)" strokeWidth="1" />
+          <path d={`${askPath} L${xPx(cumAsks[cumAsks.length-1].px).toFixed(1)},${H} L${xPx(bestAsk).toFixed(1)},${H} Z`} fill="rgba(255,92,112,0.18)" stroke="var(--neg)" strokeWidth="1" />
+          <line x1={xPx(mid)} x2={xPx(mid)} y1="0" y2={H} stroke="var(--brand)" strokeWidth="0.6" strokeDasharray="2 3" />
+        </svg>
+      </div>
+
+      {/* Order book bid/ask grid */}
+      <div className="ob-grid">
+        <div className="ob-col-h ob-col-h--bid"><span>#</span><span>Size</span><span>Bid</span></div>
+        <div className="ob-col-h ob-col-h--ask"><span>Ask</span><span>Size</span><span>#</span></div>
+        <div className="ob-col">
+          {book.bids.slice(0, 8).map((b, i) => (
             <div key={i} className="ob-row bid">
-              <div className="bg-fill" style={{ width: `${(b.vol / maxVol) * 100}%` }}></div>
+              <div className="bg-fill" style={{ width: `${(b.vol / maxVol) * 100}%` }} />
               <span className="num">{b.freq}</span>
               <span className="num">{fmt.num(b.lot)}</span>
               <span className="num pos">{fmt.num(b.px)}</span>
             </div>
           ))}
         </div>
-        <div>
-          {book.asks.map((a, i) => (
+        <div className="ob-col">
+          {book.asks.slice(0, 8).map((a, i) => (
             <div key={i} className="ob-row ask">
-              <div className="bg-fill" style={{ width: `${(a.vol / maxVol) * 100}%` }}></div>
+              <div className="bg-fill" style={{ width: `${(a.vol / maxVol) * 100}%` }} />
               <span className="num neg">{fmt.num(a.px)}</span>
               <span className="num">{fmt.num(a.lot)}</span>
               <span className="num">{a.freq}</span>
@@ -173,10 +248,27 @@ const OrderBook = ({ data }) => {
           ))}
         </div>
       </div>
-      <div style={{ padding: '8px 10px', borderTop: '1px solid var(--divider)', display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)', fontSize: 11 }}>
-        <span><span style={{ color: 'var(--text-tertiary)' }}>Bid Σ </span><span className="pos">{fmt.num(book.bidTotal)}</span></span>
-        <span style={{ color: 'var(--text-tertiary)' }}>TOTAL {fmt.num(book.bidTotal + book.askTotal)}</span>
-        <span><span className="neg">{fmt.num(book.askTotal)}</span><span style={{ color: 'var(--text-tertiary)' }}> Σ Ask</span></span>
+
+      {/* Last trades strip */}
+      <div className="ob-trades">
+        <div className="ob-trades-h">Last trades</div>
+        <ul>
+          {lastTrades.map((t, i) => (
+            <li key={i} className={t.side === 'buy' ? 'pos' : 'neg'}>
+              <span className="ob-trades-t">{t.t}</span>
+              <span className="ob-trades-px">{fmt.num(t.px)}</span>
+              <span className="ob-trades-vol">{t.vol}</span>
+              <span className="ob-trades-side">{t.side === 'buy' ? '↑ buy' : '↓ sell'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Footer totals */}
+      <div className="ob-foot">
+        <span><span className="ob-foot-l">Bid Σ </span><b className="pos">{fmt.num(book.bidTotal)}</b></span>
+        <span className="ob-foot-l">{fmt.num(book.bidTotal + book.askTotal)} TOTAL</span>
+        <span><b className="neg">{fmt.num(book.askTotal)}</b><span className="ob-foot-l"> Σ Ask</span></span>
       </div>
     </div>
   );
@@ -184,96 +276,168 @@ const OrderBook = ({ data }) => {
 
 // --------- CHART (candlestick) ---------
 const Chart = ({ data, symbol = 'BBCA' }) => {
-  const [tf, setTf] = useState('1D');
-  const [tool, setTool] = useState(null);
+  const [tf, setTf] = useState('3M');
+  const [showVol, setShowVol] = useState(true);
+  const [showMA, setShowMA] = useState(true);
+  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
   const candles = data.candles;
-  const w = 800, h = 260, pad = { l: 8, r: 52, t: 8, b: 22 };
+  const last = candles[candles.length - 1];
+  const prev = candles[candles.length - 2] || last;
+  const chg = last.c - prev.c;
+  const chgPct = (chg / prev.c) * 100;
+
+  const w = 800, h = 240, vh = 48;
+  const pad = { l: 8, r: 56, t: 8, b: 18 };
   const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
   const min = Math.min(...candles.map(c => c.l));
   const max = Math.max(...candles.map(c => c.h));
-  const range = max - min;
+  const range = max - min || 1;
   const cw = pw / candles.length;
   const y = (v) => pad.t + (1 - (v - min) / range) * ph;
-
-  // latest = last candle
-  const last = candles[candles.length - 1];
   const lastY = y(last.c);
 
+  // simple MA(20)
+  const ma20 = candles.map((_, i) => {
+    if (i < 19) return null;
+    const slice = candles.slice(i - 19, i + 1);
+    return slice.reduce((s, c) => s + c.c, 0) / 20;
+  });
+
+  // volume axis
+  const vmax = Math.max(...candles.map(c => c.v || 0)) || 1;
+  const yv = (v) => h + 4 + (1 - v / vmax) * (vh - 8);
+
+  const meta = {
+    BBCA: { name: 'Bank Central Asia Tbk',  exch: 'IDX' },
+    BBRI: { name: 'Bank Rakyat Indonesia',  exch: 'IDX' },
+    BMRI: { name: 'Bank Mandiri',            exch: 'IDX' },
+    TLKM: { name: 'Telkom Indonesia',        exch: 'IDX' },
+    ASII: { name: 'Astra International',     exch: 'IDX' },
+  }[symbol] || { name: symbol, exch: 'IDX' };
+
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderBottom: '1px solid var(--divider)', fontSize: 11 }}>
-        <span style={{ color: 'var(--text-tertiary)' }}>D</span>
-        <span style={{ color: 'var(--text-tertiary)', display: 'flex', gap: 4, alignItems: 'center' }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
-          Indicators
+    <div className="cw-wrap">
+      {/* INSTRUMENT HEADER */}
+      <div className="cw-instr">
+        <div className="cw-instr-l">
+          <span className="cw-sym">{symbol}</span>
+          <span className="cw-name">{meta.name}</span>
+          <span className="cw-ex">{meta.exch}</span>
+        </div>
+        <div className="cw-instr-r">
+          <span className="cw-last">{fmt.num(last.c)}</span>
+          <span className={`cw-chg ${chg >= 0 ? 'pos' : 'neg'}`}>
+            {chg >= 0 ? '+' : ''}{fmt.num(chg)} ({chg >= 0 ? '+' : ''}{chgPct.toFixed(2)}%)
+          </span>
+        </div>
+      </div>
+
+      {/* OHLC + TOOLBAR ROW */}
+      <div className="cw-tools">
+        <span className="cw-ohlc">
+          <span>O</span><b>{fmt.num(last.o)}</b>
+          <span>H</span><b className="pos">{fmt.num(last.h)}</b>
+          <span>L</span><b className="neg">{fmt.num(last.l)}</b>
+          <span>C</span><b>{fmt.num(last.c)}</b>
         </span>
-        <span style={{ color: 'var(--text-tertiary)' }}>Templates</span>
-        <span style={{ color: 'var(--text-tertiary)' }}>◊ Save</span>
-        <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-tertiary)' }}>
-          O <span style={{ color: 'var(--pos)' }}>{fmt.num(last.o)}</span> &nbsp;
-          H <span style={{ color: 'var(--pos)' }}>{fmt.num(last.h)}</span> &nbsp;
-          L <span style={{ color: 'var(--neg)' }}>{fmt.num(last.l)}</span> &nbsp;
-          C <span style={{ color: 'var(--pos)' }}>{fmt.num(last.c)}</span> &nbsp;
-          <span className="pos">+0.25%</span>
+        <span className="cw-tf-row">
+          {['1D','5D','1M','3M','6M','YTD','1Y','5Y','MAX'].map(t => (
+            <button key={t} className={`cw-tf ${tf === t ? 'active' : ''}`} onClick={() => setTf(t)}>{t}</button>
+          ))}
+        </span>
+        <span className="cw-tools-r">
+          <button className="cw-icon-btn" onClick={() => setIndicatorsOpen(o => !o)}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-7"/></svg>
+            Indicators ▾
+          </button>
+          <button className="cw-icon-btn" title="Compare">+ Compare</button>
+          <button className="cw-icon-btn" title="Fullscreen">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>
+          </button>
+          {indicatorsOpen && (
+            <div className="cw-indi-pop">
+              <label><input type="checkbox" checked={showMA}  onChange={() => setShowMA(v => !v)} /> MA(20)</label>
+              <label><input type="checkbox" checked={showVol} onChange={() => setShowVol(v => !v)} /> Volume</label>
+              <label><input type="checkbox" disabled /> Bollinger Bands</label>
+              <label><input type="checkbox" disabled /> RSI(14)</label>
+              <label><input type="checkbox" disabled /> MACD</label>
+            </div>
+          )}
         </span>
       </div>
-      <div style={{ flex: 1, padding: '8px 10px', position: 'relative', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>
-          {symbol === 'BBCA' ? 'Bank Central Asia Tbk · 1D · IDX' : `${symbol} · 1D`}
-        </div>
-        <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
-        <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: '100%', display: 'block' }} preserveAspectRatio="none">
+
+      {/* CHART BODY */}
+      <div className="cw-body">
+        <svg viewBox={`0 0 ${w} ${h + (showVol ? vh : 0)}`} preserveAspectRatio="none" style={{ width: '100%', height: '100%', display: 'block' }}>
           <defs>
-            <pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 80 0 L 0 0 0 40" fill="none" stroke="rgba(151,170,197,0.05)" strokeWidth="0.5"/>
+            <pattern id="cw-grid" width="80" height="32" patternUnits="userSpaceOnUse">
+              <path d="M 80 0 L 0 0 0 32" fill="none" stroke="rgba(151,170,197,0.05)" strokeWidth="0.5"/>
             </pattern>
           </defs>
-          <rect x={pad.l} y={pad.t} width={pw} height={ph} fill="url(#grid)" />
-          {/* y-axis labels */}
+          <rect x={pad.l} y={pad.t} width={pw} height={ph} fill="url(#cw-grid)" />
+
           {[0, 0.25, 0.5, 0.75, 1].map((t, i) => {
             const v = min + range * (1 - t);
             return (
               <g key={i}>
-                <line x1={pad.l} x2={w - pad.r} y1={pad.t + t * ph} y2={pad.t + t * ph} stroke="rgba(151,170,197,0.05)" strokeDasharray="2 4" />
+                <line x1={pad.l} x2={w - pad.r} y1={pad.t + t * ph} y2={pad.t + t * ph} stroke="rgba(151,170,197,0.06)" strokeDasharray="2 4" />
                 <text x={w - pad.r + 4} y={pad.t + t * ph + 3} fill="var(--text-tertiary)" fontSize="9" fontFamily="var(--font-mono)">{fmt.num(v)}</text>
               </g>
             );
           })}
-          {/* candles */}
+
           {candles.map((c, i) => {
-            const x = pad.l + i * cw + cw * 0.15;
-            const bw = cw * 0.7;
+            const x = pad.l + i * cw + cw * 0.18;
+            const bw = cw * 0.64;
             const isUp = c.c >= c.o;
-            const color = isUp ? '#1FB877' : '#F0475C';
+            const color = isUp ? '#19C37D' : '#FF5C70';
             const top = y(Math.max(c.o, c.c));
             const bot = y(Math.min(c.o, c.c));
             return (
               <g key={i}>
                 <line x1={x + bw / 2} x2={x + bw / 2} y1={y(c.h)} y2={y(c.l)} stroke={color} strokeWidth="1" />
-                <rect x={x} y={top} width={bw} height={Math.max(bot - top, 1)} fill={isUp ? color : color} opacity={isUp ? 0.9 : 1}/>
+                <rect x={x} y={top} width={bw} height={Math.max(bot - top, 1)} fill={color} opacity={isUp ? 0.95 : 1}/>
               </g>
             );
           })}
-          {/* current price line */}
-          <line x1={pad.l} x2={w - pad.r} y1={lastY} y2={lastY} stroke="var(--brand-steel)" strokeWidth="0.5" strokeDasharray="4 4" opacity="0.6" />
-          <rect x={w - pad.r} y={lastY - 9} width={pad.r} height={18} fill="var(--brand-navy-3)" stroke="var(--brand-steel-dim)" strokeWidth="0.5" />
-          <text x={w - pad.r + 4} y={lastY + 3} fill="var(--brand-steel-2)" fontSize="10" fontFamily="var(--font-mono)" fontWeight="600">{fmt.num(last.c)}</text>
-          {/* x-axis dates */}
-          {['Dec', 'Jan', '2024', 'Feb', 'Mar', 'Apr'].map((lbl, i) => (
-            <text key={i} x={pad.l + (i + 0.5) * (pw / 6)} y={h - 6} fill="var(--text-tertiary)" fontSize="9" textAnchor="middle" fontFamily="var(--font-mono)">{lbl}</text>
+
+          {showMA && (
+            <polyline
+              fill="none" stroke="var(--brand)" strokeWidth="1.2" strokeLinecap="round"
+              points={ma20.map((m, i) => m == null ? '' : `${pad.l + (i + 0.5) * cw},${y(m)}`).filter(Boolean).join(' ')}
+            />
+          )}
+
+          <line x1={pad.l} x2={w - pad.r} y1={lastY} y2={lastY} stroke="var(--brand)" strokeWidth="0.6" strokeDasharray="4 4" opacity="0.7" />
+          <rect x={w - pad.r} y={lastY - 9} width={pad.r} height={18} fill="var(--bg-3)" stroke="var(--brand-dim)" strokeWidth="0.5" />
+          <text x={w - pad.r + 4} y={lastY + 3} fill="var(--brand)" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700">{fmt.num(last.c)}</text>
+
+          {showVol && candles.map((c, i) => {
+            const x = pad.l + i * cw + cw * 0.18;
+            const bw = cw * 0.64;
+            const v = c.v || (5 + Math.abs(c.c - c.o) * 1000);
+            const isUp = c.c >= c.o;
+            const top = yv(v);
+            const baseY = h + vh - 4;
+            return <rect key={i} x={x} y={top} width={bw} height={Math.max(baseY - top, 1)} fill={isUp ? '#19C37D' : '#FF5C70'} opacity="0.45" />;
+          })}
+
+          {[0, 0.2, 0.4, 0.6, 0.8].map((t, i) => (
+            <text key={i} x={pad.l + t * pw} y={h - 4} fill="var(--text-tertiary)" fontSize="9" fontFamily="var(--font-mono)">
+              {['Dec 25','Jan 26','Feb 26','Mar 26','Apr 26'][i]}
+            </text>
           ))}
+          {showVol && (
+            <text x={pad.l} y={h + 14} fill="var(--text-tertiary)" fontSize="8" fontFamily="var(--font-mono)" letterSpacing="0.06em">VOL</text>
+          )}
         </svg>
-        </div>
       </div>
-      <div style={{ padding: '6px 10px', borderTop: '1px solid var(--divider)', display: 'flex', gap: 4, fontSize: 11, color: 'var(--text-tertiary)' }}>
-        {['1D','5D','1M','3M','6M','1Y','5Y','All'].map(t => (
-          <span key={t}
-            onClick={() => setTf(t)}
-            style={{ padding: '2px 6px', cursor: 'pointer', borderRadius: 3, background: tf === t ? 'var(--bg-3)' : 'transparent', color: tf === t ? 'var(--text-primary)' : 'var(--text-tertiary)' }}
-          >{t}</span>
-        ))}
-        <span style={{ marginLeft: 'auto', fontFamily: 'var(--font-mono)' }}>14:58:25 UTC</span>
-        <span style={{ fontFamily: 'var(--font-mono)' }}>% log auto</span>
+
+      <div className="cw-foot">
+        <span>Vol last: <b>{(last.v || 14.2).toFixed(1)}M</b></span>
+        <span>52w H/L: <b>10,225</b> / <b>8,940</b></span>
+        <span>Mkt cap: <b>Rp 1,230 T</b></span>
+        <span style={{ marginLeft: 'auto' }}>14:58:25 WIB · live</span>
       </div>
     </div>
   );
@@ -433,39 +597,38 @@ const MetricsSummary = ({ data }) => {
 };
 
 // --------- NEWS / INSIGHTS ---------
+// Latest-news feed — line-by-line, dense, no big card blocks.
+// Each row: time · source · headline. Sentiment dot left, tickers right.
 const NewsPanel = ({ data }) => {
   const [filter, setFilter] = useState('All');
-  const items = data.news;
+  const items = data.news.filter(n => filter === 'All' || (n.tag || '').toLowerCase().includes(filter.toLowerCase().slice(0, 4)));
+  const FILTERS = ['All', 'Markets', 'Earnings', 'Macro', 'Alerts'];
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '6px 10px', display: 'flex', gap: 4, borderBottom: '1px solid var(--divider)', overflowX: 'auto' }}>
-        {['All','Markets','Earnings','Macro','Alerts'].map(f => (
-          <span key={f} onClick={() => setFilter(f)}
-            style={{ padding: '3px 8px', fontSize: 11, borderRadius: 12, border: '1px solid var(--border-default)', cursor: 'pointer', whiteSpace: 'nowrap',
-              background: filter === f ? 'var(--brand-navy-3)' : 'transparent',
-              color: filter === f ? 'var(--text-primary)' : 'var(--text-secondary)' }}
-          >{f}</span>
+    <div className="nf-wrap">
+      <div className="nf-tabs">
+        {FILTERS.map(f => (
+          <button
+            key={f}
+            type="button"
+            className={`nf-tab ${filter === f ? 'is-on' : ''}`}
+            onClick={() => setFilter(f)}
+          >{f}</button>
         ))}
       </div>
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <ul className="nf-feed">
         {items.map((n, i) => (
-          <div key={i} style={{ padding: '10px 12px', borderBottom: '1px solid var(--divider)', cursor: 'pointer' }}
-            onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-2)'}
-            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', marginBottom: 4 }}>
-              <span style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--brand-steel)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{n.source}</span>
-              <span style={{ fontSize: 10, color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>{n.time}</span>
-              {n.tag && <span style={{ fontSize: 9, padding: '1px 5px', borderRadius: 2, background: n.tagColor === 'pos' ? 'var(--pos-bg)' : n.tagColor === 'neg' ? 'var(--neg-bg)' : 'var(--info-bg)', color: n.tagColor === 'pos' ? 'var(--pos)' : n.tagColor === 'neg' ? 'var(--neg)' : 'var(--info)', fontFamily: 'var(--font-mono)' }}>{n.tag}</span>}
-            </div>
-            <div style={{ fontSize: 12, lineHeight: 1.45, color: 'var(--text-primary)' }}>{n.headline}</div>
-            {n.tickers && <div style={{ marginTop: 4, display: 'flex', gap: 4 }}>
-              {n.tickers.map(t => (
-                <span key={t} style={{ fontSize: 10, fontFamily: 'var(--font-mono)', color: 'var(--brand-steel)', background: 'var(--bg-3)', padding: '1px 5px', borderRadius: 2 }}>{t}</span>
-              ))}
-            </div>}
-          </div>
+          <li key={i} className={`nf-row ${n.tagColor === 'pos' ? 'is-pos' : n.tagColor === 'neg' ? 'is-neg' : ''}`}>
+            <span className="nf-row__time">{n.time}</span>
+            <span className="nf-row__source">{n.source}</span>
+            <span className="nf-row__headline">{n.headline}</span>
+            {n.tickers && (
+              <span className="nf-row__tickers">
+                {n.tickers.map(t => <span key={t} className="nf-row__ticker">{t}</span>)}
+              </span>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 };
@@ -494,6 +657,7 @@ const WidgetBody = ({ type, data, symbol, onSelect, selected, onPickType }) => {
     case 'financials': return <FinStatement data={data} />;
     case 'heatmap': return <Heatmap data={data} />;
     case 'metrics': return <MetricsSummary data={data} />;
+    case 'brief': return <window.DailyBrief embedded={true} />;
     case 'news': return <NewsPanel data={data} />;
     case 'empty': return <EmptyWidget onPickType={onPickType} />;
     default: return <EmptyWidget onPickType={onPickType} />;

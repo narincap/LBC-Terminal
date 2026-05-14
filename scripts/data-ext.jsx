@@ -342,6 +342,7 @@ const AI_BRIEF = {
       'WTI -1.1% on OPEC+ supply chatter; gold +0.6% on real-rate compression',
     ],
     sentiment: { bull: 0.62, bear: 0.18, neutral: 0.20, n: 1247 },
+    sources: ['Bloomberg', 'Reuters', 'FT', 'WSJ', 'Nikkei', 'Refinitiv'],
   },
   us: {
     headline: 'Soft macro print rotates leadership back to long-duration; mega-caps outperform value',
@@ -352,6 +353,7 @@ const AI_BRIEF = {
       'AAPL, AMZN report after the close; both implied move ~5%',
     ],
     sentiment: { bull: 0.58, bear: 0.22, neutral: 0.20, n: 3840 },
+    sources: ['WSJ', 'Bloomberg', 'CNBC', 'Reuters', 'NYT'],
   },
   id: {
     headline: 'IHSG breaks above 7,275 as foreign flows turn net positive ahead of BI decision',
@@ -362,6 +364,33 @@ const AI_BRIEF = {
       'IDR strengthens to 15,820 — two-week high; supportive for EM equities',
     ],
     sentiment: { bull: 0.71, bear: 0.13, neutral: 0.16, n: 624 },
+    sources: ['Bloomberg', 'Kontan', 'Bisnis', 'CNBC Indonesia', 'IDX', 'Reuters'],
+    related: [
+      {
+        // Bank tower / financial district
+        img: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=560&q=72&auto=format&fit=crop',
+        headline: 'BBCA tembus 10,050 dengan volume 3× ADV',
+        summary: 'Bank Central Asia closed at a record Rp 10,075 on volume of 150.5 million shares — three times its 30-day average daily volume — after foreign investors recorded Rp 480 billion in net buying. The breakout followed BCA\'s Q1 earnings call on Tuesday where management reaffirmed full-year loan growth guidance of 9–11% and reiterated NIM resilience despite the BI hold. Brokers including Mandiri Sekuritas and BRI Danareksa raised target prices to Rp 11,200 and Rp 11,500 respectively, citing accelerating CASA mix and continued asset quality strength.',
+        source: 'Bisnis', time: '14:42',
+        sentiment: { tone: 'pos', label: 'Bullish', net: 72 },
+      },
+      {
+        // Jakarta skyline at dusk
+        img: 'https://images.unsplash.com/photo-1555899434-94d1368aa7af?w=560&q=72&auto=format&fit=crop',
+        headline: 'Rupiah menguat ke 15,820 — tertinggi dua minggu',
+        summary: 'The Indonesian rupiah strengthened to Rp 15,820 against the US dollar in afternoon trading — its highest level since April 22 — joining a regional EM-FX rally led by the Korean won and Thai baht as traders priced in a softer Fed path after the weak ADP private payrolls print. Bank Indonesia is widely expected to hold the BI Rate at 6.00% at tomorrow\'s decision, with consensus shifting toward an easing bias for H2 2026. The rupiah\'s strength supports further foreign inflows into IDX equities, particularly the rate-sensitive banking and consumer staples sectors.',
+        source: 'CNBC Indonesia', time: '13:58',
+        sentiment: { tone: 'pos', label: 'Constructive', net: 48 },
+      },
+      {
+        // Open-pit coal mining operation
+        img: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=560&q=72&auto=format&fit=crop',
+        headline: 'Coal miners lag as Newcastle slips below $143/t',
+        summary: 'Indonesian coal producers BYAN, ADRO, ITMG, and PTBA closed lower as the Newcastle thermal coal benchmark slipped to USD 142.80/t — its lowest since February — on softer-than-expected China April manufacturing PMI of 49.4 and rising domestic Chinese inventories. The sector spread versus the banks index widened to its largest gap in six weeks. Analysts at Citi and Macquarie flagged that further weakness in coal could pressure Q2 earnings revisions for pure-play miners, while integrated names with lower stripping ratios (notably BYAN\'s Tabang complex) remain better positioned through the cycle.',
+        source: 'Kontan', time: '13:21',
+        sentiment: { tone: 'neg', label: 'Bearish', net: -38 },
+      },
+    ],
   },
 };
 
