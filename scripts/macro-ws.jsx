@@ -79,10 +79,39 @@ window.MACRO_DATA = {
 // the section that gives the dashboard a *thesis*, not just data.
 // ----------------------------------------------------------------
 const MACRO_THESIS_DIFFS = [
-  { glyph: '▲', dir: 'pos', label: 'BI cut probability', from: '64%', to: '71%',  note: 'softer CPI tipped the consensus' },
-  { glyph: '▼', dir: 'neg', label: 'Newcastle coal',     from: '$144.9', to: '$142.8', note: 'China port stockpile build continues' },
-  { glyph: '▲', dir: 'pos', label: 'IDR strength',       from: '15,855', to: '15,820', note: 'reserves at 8.4mo import cover' },
-  { glyph: '▼', dir: 'neg', label: 'Mag-7 breadth',      from: '6 of 7', to: '4 of 7', note: 'leadership narrows' },
+  {
+    dir: 'pos',
+    headline: 'BI cut probability heightened to 71%',
+    from: '64%', to: '71%',
+    why: 'A decisive shift in rate-cut expectations strengthens liquidity outlook and risk appetite for Indonesian assets.',
+    tag: 'Risk-on signal',
+    spark: [62, 62.4, 63, 63.2, 63.5, 63.4, 63.8, 64, 64.2, 64.6, 65, 65.5, 66.2, 67, 67.6, 68.1, 68.4, 68.9, 69.3, 69.8, 70.2, 70.6, 70.8, 71],
+  },
+  {
+    dir: 'neg',
+    headline: 'Newcastle coal fell $1.7',
+    from: '$144.9', to: '$142.8',
+    why: 'Coal softness weakens export earnings expectations and pressures Indonesia commodity sentiment.',
+    tag: 'Commodity pressure',
+    spark: [145.2, 145.1, 144.9, 144.9, 144.8, 144.7, 144.6, 144.5, 144.4, 144.2, 144.0, 143.8, 143.7, 143.6, 143.5, 143.4, 143.3, 143.2, 143.1, 143.0, 142.95, 142.9, 142.85, 142.8],
+  },
+  {
+    dir: 'pos',
+    headline: 'IDR strengthened to 15,820',
+    from: '15,855', to: '15,820',
+    why: 'A stronger rupiah improves external stability and reduces imported inflation pressure.',
+    tag: 'Macro support',
+    // Spark is inverted (lower USD/IDR = stronger IDR) so we plot -value to read as "up = strengthening".
+    spark: [-15860, -15858, -15856, -15855, -15853, -15850, -15848, -15845, -15842, -15840, -15838, -15835, -15832, -15830, -15828, -15826, -15825, -15824, -15823, -15822, -15821, -15820, -15820, -15820],
+  },
+  {
+    dir: 'neg',
+    headline: 'Mag-7 breadth worsened to 4 of 7',
+    from: '6 of 7', to: '4 of 7',
+    why: 'Narrower US leadership increases volatility risk and weakens global risk appetite confirmation.',
+    tag: 'Breadth warning',
+    spark: [6, 6, 6, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4],
+  },
 ];
 
 const MacroThesis = () => {
@@ -143,18 +172,31 @@ const MacroThesis = () => {
         <div className="mc-thesis-diffs">
           <div className="mc-thesis-diffs-label">What changed · last 4h</div>
           <ul className="mc-thesis-diffs-list">
-            {MACRO_THESIS_DIFFS.map((d, i) => (
-              <li key={i}>
-                <span className={`mc-thesis-diff-glyph ${d.dir}`}>{d.glyph}</span>
-                <span className="mc-thesis-diff-label">{d.label}</span>
-                <span className="mc-thesis-diff-vals">
-                  <span className="mc-thesis-diff-from">{d.from}</span>
-                  <span className="mc-thesis-diff-arrow">→</span>
-                  <span className={`mc-thesis-diff-to ${d.dir}`}>{d.to}</span>
-                </span>
-                <span className="mc-thesis-diff-note">{d.note}</span>
-              </li>
-            ))}
+            {MACRO_THESIS_DIFFS.map((d, i) => {
+              const Spark = window.Spark;
+              const arrow = d.dir === 'pos' ? '▲' : '▼';
+              const sparkColor = d.dir === 'pos' ? 'var(--pos)' : 'var(--neg)';
+              return (
+                <li key={i} className={`mc-diff-card mc-diff-card--${d.dir}`}>
+                  <span className={`mc-diff-card-icon ${d.dir}`}>{arrow}</span>
+                  <div className="mc-diff-card-body">
+                    <div className="mc-diff-card-headline">{d.headline}</div>
+                    <div className="mc-diff-card-meta">
+                      <span className="mc-diff-card-delta">
+                        <span className="mc-diff-card-from">{d.from}</span>
+                        <span className="mc-diff-card-arrow">→</span>
+                        <span className={`mc-diff-card-to ${d.dir}`}>{d.to}</span>
+                      </span>
+                      <span className={`mc-diff-card-tag ${d.dir}`}>{d.tag}</span>
+                    </div>
+                    <p className="mc-diff-card-why">{d.why}</p>
+                  </div>
+                  <div className={`mc-diff-card-spark ${d.dir}`}>
+                    {Spark && <Spark data={d.spark} color={sparkColor} w={88} h={32} fill={false} />}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

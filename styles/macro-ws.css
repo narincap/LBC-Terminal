@@ -1938,7 +1938,7 @@
   letter-spacing: 0.14em;
   color: var(--text-tertiary);
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .mc-thesis-diffs-list {
   list-style: none;
@@ -1946,57 +1946,112 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
-.mc-thesis-diffs-list li {
+.mc-diff-card {
   display: grid;
-  grid-template-columns: 14px minmax(160px, 1.2fr) auto minmax(0, 1.5fr);
-  align-items: baseline;
-  gap: 14px;
-  font-size: 12.5px;
-  padding: 4px 0;
-  border-bottom: 1px dotted rgba(255, 255, 255, 0.04);
+  grid-template-columns: 22px minmax(0, 1fr) 96px;
+  column-gap: 16px;
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
-.mc-thesis-diff-glyph {
+.mc-diff-card:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.mc-diff-card:first-child {
+  padding-top: 4px;
+}
+.mc-diff-card-icon {
   font-family: var(--font-mono);
-  font-size: 11px;
-  width: 14px;
-  text-align: center;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  margin-top: 2px;
 }
-.mc-thesis-diff-glyph.pos { color: var(--pos); }
-.mc-thesis-diff-glyph.neg { color: var(--neg); }
-.mc-thesis-diff-label {
+.mc-diff-card-icon.pos { color: var(--pos); }
+.mc-diff-card-icon.neg { color: var(--neg); }
+.mc-diff-card-body {
+  min-width: 0;
+}
+.mc-diff-card-headline {
   color: var(--paper);
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
 }
-.mc-thesis-diff-vals {
+.mc-diff-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.mc-diff-card-delta {
   display: inline-flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
-.mc-thesis-diff-from {
+.mc-diff-card-from {
   color: var(--text-tertiary);
   text-decoration: line-through;
-  text-decoration-color: rgba(255, 255, 255, 0.18);
+  text-decoration-color: rgba(255, 255, 255, 0.22);
 }
-.mc-thesis-diff-arrow {
+.mc-diff-card-arrow {
   color: var(--text-tertiary);
-  opacity: 0.5;
+  opacity: 0.6;
 }
-.mc-thesis-diff-to {
+.mc-diff-card-to {
   color: var(--paper);
+  font-weight: 600;
 }
-.mc-thesis-diff-to.pos { color: var(--pos); }
-.mc-thesis-diff-to.neg { color: var(--neg); }
-.mc-thesis-diff-note {
-  font-size: 12px;
-  color: var(--text-tertiary);
-  font-style: italic;
+.mc-diff-card-to.pos { color: var(--pos); }
+.mc-diff-card-to.neg { color: var(--neg); }
+.mc-diff-card-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.mc-diff-card-tag.pos {
+  color: var(--pos);
+  border-color: color-mix(in srgb, var(--pos) 45%, transparent);
+  background: color-mix(in srgb, var(--pos) 10%, transparent);
+}
+.mc-diff-card-tag.neg {
+  color: var(--neg);
+  border-color: color-mix(in srgb, var(--neg) 45%, transparent);
+  background: color-mix(in srgb, var(--neg) 10%, transparent);
+}
+.mc-diff-card-why {
+  margin: 10px 0 0;
   font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.mc-diff-card-spark {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  margin-top: 2px;
+  opacity: 0.85;
+}
+.mc-diff-card-spark svg {
+  display: block;
 }
 
 /* ----------------------------------------------------------------
